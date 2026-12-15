@@ -20,7 +20,8 @@ const diasDe = nombre => CATALOGO.find(([n]) => n.toLowerCase() === nombre.trim(
 const aFecha = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
 const masDias = (iso, n) => { const d = aFecha(iso); d.setDate(d.getDate() + n); return hoyISO(d); };
 const entre = (a, b) => Math.round((aFecha(b) - aFecha(a)) / 864e5);
-const fechaTxt = (iso, año = false) => aFecha(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', ...(año ? { year: 'numeric' } : {}) });
+// Muestra el año solo si no es el actual (o si se pide)
+const fechaTxt = (iso, año = false) => aFecha(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', ...(año || aFecha(iso).getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) });
 const mesTxt = iso => { const t = aFecha(iso).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }); return t[0].toUpperCase() + t.slice(1); };
 
 // Estado de una siembra hoy

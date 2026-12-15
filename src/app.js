@@ -1,9 +1,10 @@
 import { icon } from './icons.js';
-import { count, isMemoryOnly } from './store.js';
+import { all, count, isMemoryOnly } from './store.js';
 import { esc, cant } from './ui.js';
 import { vistaRecursos, montarRecursos, resumenRecursos } from './recursos.js';
 import { vistaAnimales, montarAnimales, comidasDeHoy } from './animales.js';
-import { vistaCultivos, montarCultivos, resumenCultivos } from './cultivos.js';
+import { vistaCultivos, montarCultivos, resumenCultivos, crecimiento } from './cultivos.js';
+import { vistaTareas, montarTareas, tareasDeHoy, estadoTarea } from './tareas.js';
 export { toast } from './ui.js';
 
 // Secciones de la app. Las que aún no están hechas muestran lo que tendrán.
@@ -58,7 +59,7 @@ function saludo(d = new Date()) {
 }
 
 // ---- Navegación por #seccion (funciona en cualquier alojamiento y sin conexión) ----
-const VISTAS = { recursos: [vistaRecursos, montarRecursos], animales: [vistaAnimales, montarAnimales], cultivos: [vistaCultivos, montarCultivos] };
+const VISTAS = { recursos: [vistaRecursos, montarRecursos], animales: [vistaAnimales, montarAnimales], cultivos: [vistaCultivos, montarCultivos], tareas: [vistaTareas, montarTareas] };
 const actual = () => {
   const id = location.hash.replace(/^#\/?/, '');
   return SECCIONES.find(s => s.id === id) || SECCIONES[0];
@@ -75,30 +76,54 @@ function pintarNav() {
 async function vistaInicio() {
   const d = new Date();
   const est = estacion(d);
-  const cuentas = await Promise.all(SECCIONES.filter(s => s.coleccion).map(async s => [s, await count(s.coleccion)]));
-  const { bajos } = await resumenRecursos();
-  const comidas = await comidasDeHoy();
+  const [cuentas, { bajos }, comidas, cult, tareas, cultivos] = await Promise.all([
+    Promise.all(SECCIONES.filter(s => s.coleccion).map(async s => [s, await count(s.coleccion)])),
+    resumenRecursos(), comidasDeHoy(), resumenCultivos(), tareasDeHoy(), all('cultivos'),
+  ]);
   const pendientes = comidas.filter(c => !c.hecha).length;
-  const cult = await resumenCultivos();
+  const listos = cultivos.filter(c => crecimiento(c).lista);
+
+  // Lista de hoy: todo lo que toca, de todas las secciones
+  const hoy = [];
+  if (pendientes) hoy.push(['animales', 'cuenco', `${pendientes} ${pendientes === 1 ? 'comida pendiente' : 'comidas pendientes'}`, comidas.filter(c => !c.hecha).map(c => c.animal.nombre).filter((n, i, a) => a.indexOf(n) === i).join(', ')]);
+  for (const t of tareas.slice(0, 6)) {
+    const atrasada = estadoTarea(t).grupo === 'atrasada';
+    hoy.push(['tareas', t.tipo === 'arreglo' ? 'llave' : t.tipo === 'limpieza' ? 'escoba' : 'reloj', t.titulo, `${atrasada ? 'Atrasada' : 'Para hoy'}${t.lugar ? ` · ${t.lugar}` : ''}${t.urgente ? ' · urgente' : ''}`, atrasada || t.urgente]);
+  }
+  if (tareas.length > 6) hoy.push(['tareas', 'reloj', `${tareas.length - 6} tareas más`, '']);
+  if (listos.length) hoy.push(['cultivos', 'cesta', `Cosechar: ${listos.map(c => c.cultivo).join(', ')}`, `${listos.length === 1 ? 'Está lista' : 'Están listas'} para recoger`]);
+  if (bajos.length) hoy.push(['recursos', 'recursos', `Reponer: ${bajos.map(r => r.nombre).join(', ')}`, bajos.map(r => cant(r.cantidad, r.unidad)).join(' · '), true]);
+
+  const tileTxt = (s, n) => {
+    if (s.id === 'recursos' && bajos.length) return `<b class="txt-low">${bajos.length} por reponer</b>`;
+    if (s.id === 'animales' && comidas.length) return pendientes ? `<b class="txt-low">${pendientes} ${pendientes === 1 ? 'comida pendiente' : 'comidas pendientes'}</b>` : '¡Todos comidos!';
+    if (s.id === 'cultivos' && cult.creciendo) return cult.listas ? `<b class="txt-ready">${cult.listas} ${cult.listas === 1 ? 'lista' : 'listas'} para cosechar</b>` : `${cult.creciendo} creciendo`;
+    if (s.id === 'tareas' && n) return tareas.length ? `<b class="txt-low">${tareas.length} para hoy</b>` : 'Al día';
+    return n ? `${n} ${n === 1 ? 'registro' : 'registros'}` : 'Aún vacío';
+  };
+
   return `
     <section class="panel panel-wood hero">
       <div class="hero-sun">${icon('sol', 56)}</div>
       <div>
         <h1>${saludo(d)}</h1>
-        <p>Hoy es el día ${est.dia} de ${est.nombre.toLowerCase()}. Esto es lo que hay en el rancho.</p>
+        <p>Hoy es el día ${est.dia} de ${est.nombre.toLowerCase()}. ${hoy.length ? 'Esto es lo que toca en el rancho.' : 'Todo en orden por el rancho.'}</p>
       </div>
     </section>
-    ${bajos.length ? `
-      <a class="panel panel-alert" href="#recursos">
-        <h2>Por reponer</h2>
-        <p>${bajos.map(r => `<b>${esc(r.nombre)}</b> (${esc(cant(r.cantidad, r.unidad))})`).join(', ')}.</p>
-      </a>` : ''}
+    <section class="panel">
+      <h2>Para hoy</h2>
+      ${hoy.length ? `<ul class="today">${hoy.map(([sec, ic, titulo, sub, alerta]) => `
+        <li><a href="#${sec}" class="today-row${alerta ? ' is-alert' : ''}">${icon(ic, 28)}<span><b>${esc(titulo)}</b>${sub ? `<span class="task-sub">${esc(sub)}</span>` : ''}</span><span class="today-go" aria-hidden="true">›</span></a></li>`).join('')}
+      </ul>` : cuentas.some(([, n]) => n)
+        ? '<p class="feed-all">¡Todo hecho por hoy! Disfruta del rancho.</p>'
+        : '<p>¡Hola! Empieza apuntando lo que tienes en <a href="#recursos">Recursos</a> y tus <a href="#animales">Animales</a>; aquí verás cada día lo que toca.</p>'}
+    </section>
     <div class="grid">
       ${cuentas.map(([s, n]) => `
         <a class="panel tile" href="#${s.id}">
           ${icon(s.icono, 44)}
           <span class="tile-name">${s.nombre}</span>
-          <span class="tile-count">${s.id === 'recursos' && bajos.length ? `<b class="txt-low">${bajos.length} por reponer</b>` : s.id === 'animales' && comidas.length ? (pendientes ? `<b class="txt-low">${pendientes} ${pendientes === 1 ? 'comida pendiente' : 'comidas pendientes'}</b>` : '¡Todos comidos!') : s.id === 'cultivos' && cult.creciendo ? (cult.listas ? `<b class="txt-ready">${cult.listas} ${cult.listas === 1 ? 'lista' : 'listas'} para cosechar</b>` : `${cult.creciendo} creciendo`) : n ? `${n} ${n === 1 ? 'registro' : 'registros'}` : 'Aún vacío'}</span>
+          <span class="tile-count">${tileTxt(s, n)}</span>
         </a>`).join('')}
     </div>
     <section class="panel panel-note">
@@ -151,5 +176,13 @@ export function startApp() {
   pintarFecha();
   setInterval(pintarFecha, 60_000);
   addEventListener('hashchange', () => pintar());
+  // Al volver a la app otro día (p. ej. a la mañana siguiente) se recalcula todo
+  let dia = new Date().toDateString();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || dia === new Date().toDateString()) return;
+    dia = new Date().toDateString();
+    pintarFecha();
+    if (!document.querySelector('dialog[open]')) pintar(true);
+  });
   pintar();
 }
