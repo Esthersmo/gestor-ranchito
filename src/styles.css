@@ -235,3 +235,78 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: inset 0 0
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .btn:focus-visible, .chip:focus-visible, .nav-item:focus-visible { outline-offset: -8px; }
 .dialog .row-end { gap: 6px; } .dialog .row-end .btn:not(.btn-small) { padding-inline: 12px; }
+
+/* ===================== Adaptación a cada pantalla ===================== */
+/* Ninguna fila (p. ej. los filtros) puede ensanchar la página */
+.app { grid-template-columns: minmax(0, 1fr); }
+.main, .main > *, .toolbar, .chips { min-width: 0; }
+body { overflow-x: clip; }
+.toast { width: max-content; }
+.hero > div, .section-head > div { min-width: 0; }
+
+/* Móvil pequeño (hasta 380px) */
+@media (max-width: 380px) {
+  body { font-size: 16px; }
+  h1 { font-size: 1.4rem; }
+  .app { padding-inline: 8px; }
+  .nav { margin-inline: -8px; }
+  .panel { padding: calc(var(--px) * 3 + 10px) calc(var(--px) * 3 + 10px); }
+  .sign-title { font-size: 1.25rem; }
+  .hero .px-icon, .section-head .px-icon { width: 40px; height: auto; }
+  .grid { gap: 8px; }
+  .nav-item { font-size: .7rem; }
+  .res-qty b { font-size: 1.25rem; }
+  .toolbar .btn { padding-inline: 10px; }
+}
+
+/* Móvil: las ventanas salen desde abajo, como una hoja */
+@media (max-width: 599px) {
+  .dialog { width: 100%; max-width: 100%; margin: auto 0 0; max-height: 92dvh; padding-bottom: calc(var(--px) * 3 + 14px + env(safe-area-inset-bottom)); }
+  .dialog[open] { animation: sube .18s steps(4); }
+  .cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@keyframes sube { from { transform: translateY(40px); } to { transform: none; } }
+
+/* Móvil en horizontal (poca altura): barra más baja y sin textos */
+@media (max-height: 480px) and (orientation: landscape) and (max-width: 819px) {
+  .nav { padding-block: 4px max(4px, env(safe-area-inset-bottom)); }
+  .nav-item { flex-direction: row; justify-content: center; gap: 6px; }
+  .topbar { padding-bottom: 6px; }
+  .sign { flex-direction: row; align-items: baseline; gap: 10px; padding: 6px 12px; }
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Tableta (600–819px): más columnas, barra abajo */
+@media (min-width: 600px) and (max-width: 819px) {
+  .app { padding-inline: 16px; }
+  .nav { margin-inline: -16px; }
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .nav-item { flex-direction: row; justify-content: center; gap: 6px; font-size: .9rem; }
+}
+
+/* Ordenador */
+@media (min-width: 820px) {
+  .app { grid-template-columns: 200px minmax(0, 1fr); }
+  .sign { width: 200px; }
+  .topbar { padding-bottom: 16px; }
+  .main { padding-bottom: 32px; }
+  .res-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .toast { left: calc(50% + 108px); }
+}
+/* Ordenador con poca anchura: barra lateral solo con iconos */
+@media (min-width: 820px) and (max-width: 979px) {
+  .app { grid-template-columns: 76px minmax(0, 1fr); }
+  .sign { width: auto; }
+  .nav-item { justify-content: center; padding: 10px 0; }
+  .nav-item span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .nav { padding: 10px 8px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .toast { left: calc(50% + 46px); }
+}
+/* Pantalla grande */
+@media (min-width: 1400px) {
+  .app { max-width: 1320px; grid-template-columns: 220px minmax(0, 1fr); gap: 0 20px; }
+  .sign { width: 220px; }
+  body { font-size: 19px; }
+}
+@media (min-width: 820px) { .chips { flex-wrap: wrap; overflow: visible; } }
