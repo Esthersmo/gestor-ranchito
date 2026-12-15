@@ -3,6 +3,12 @@ export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;'
 
 const nf = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
 export const num = n => nf.format(Number(n) || 0);
+// «1 saco», «2 sacos»
+const SINGULAR = { sacos: 'saco', balas: 'bala', unidades: 'unidad', sobres: 'sobre', cajas: 'caja' };
+export const uni = (n, u) => (Number(n) === 1 && SINGULAR[u]) || u;
+export const cant = (n, u) => `${num(n)} ${uni(n, u)}`;
+// Fecha local AAAA-MM-DD (no UTC)
+export const hoyISO = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 // Admite coma decimal («2,5»)
 export const parseNum = v => { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) ? n : NaN; };
 
@@ -45,8 +51,14 @@ export function openDialog(html, onReady) {
   document.body.append(dlg);
   const close = () => { dlg.close(); };
   dlg.addEventListener('close', () => dlg.remove());
-  dlg.addEventListener('click', e => { if (e.target === dlg) close(); }); // toque fuera
+  // Cerrar solo al tocar fuera de la ventana (no en su margen interior)
+  dlg.addEventListener('click', e => {
+    if (e.target !== dlg) return;
+    const r = dlg.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close();
+  });
   dlg.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', close));
+  addEventListener('hashchange', close, { once: true }); // al ir a otra sección
   dlg.showModal();
   onReady?.(dlg, close);
   return { dlg, close };

@@ -1,7 +1,8 @@
 import { icon } from './icons.js';
 import { count, isMemoryOnly } from './store.js';
-import { esc, num } from './ui.js';
+import { esc, cant } from './ui.js';
 import { vistaRecursos, montarRecursos, resumenRecursos } from './recursos.js';
+import { vistaAnimales, montarAnimales, comidasDeHoy } from './animales.js';
 export { toast } from './ui.js';
 
 // Secciones de la app. Las que aún no están hechas muestran lo que tendrán.
@@ -56,7 +57,7 @@ function saludo(d = new Date()) {
 }
 
 // ---- Navegación por #seccion (funciona en cualquier alojamiento y sin conexión) ----
-const VISTAS = { recursos: [vistaRecursos, montarRecursos] };
+const VISTAS = { recursos: [vistaRecursos, montarRecursos], animales: [vistaAnimales, montarAnimales] };
 const actual = () => {
   const id = location.hash.replace(/^#\/?/, '');
   return SECCIONES.find(s => s.id === id) || SECCIONES[0];
@@ -75,6 +76,8 @@ async function vistaInicio() {
   const est = estacion(d);
   const cuentas = await Promise.all(SECCIONES.filter(s => s.coleccion).map(async s => [s, await count(s.coleccion)]));
   const { bajos } = await resumenRecursos();
+  const comidas = await comidasDeHoy();
+  const pendientes = comidas.filter(c => !c.hecha).length;
   return `
     <section class="panel panel-wood hero">
       <div class="hero-sun">${icon('sol', 56)}</div>
@@ -86,14 +89,14 @@ async function vistaInicio() {
     ${bajos.length ? `
       <a class="panel panel-alert" href="#recursos">
         <h2>Por reponer</h2>
-        <p>${bajos.map(r => `<b>${esc(r.nombre)}</b> (${num(r.cantidad)} ${esc(r.unidad)})`).join(', ')}.</p>
+        <p>${bajos.map(r => `<b>${esc(r.nombre)}</b> (${esc(cant(r.cantidad, r.unidad))})`).join(', ')}.</p>
       </a>` : ''}
     <div class="grid">
       ${cuentas.map(([s, n]) => `
         <a class="panel tile" href="#${s.id}">
           ${icon(s.icono, 44)}
           <span class="tile-name">${s.nombre}</span>
-          <span class="tile-count">${s.id === 'recursos' && bajos.length ? `<b class="txt-low">${bajos.length} por reponer</b>` : n ? `${n} ${n === 1 ? 'registro' : 'registros'}` : 'Aún vacío'}</span>
+          <span class="tile-count">${s.id === 'recursos' && bajos.length ? `<b class="txt-low">${bajos.length} por reponer</b>` : s.id === 'animales' && comidas.length ? (pendientes ? `<b class="txt-low">${pendientes} ${pendientes === 1 ? 'comida pendiente' : 'comidas pendientes'}</b>` : '¡Todos comidos!') : n ? `${n} ${n === 1 ? 'registro' : 'registros'}` : 'Aún vacío'}</span>
         </a>`).join('')}
     </div>
     <section class="panel panel-note">

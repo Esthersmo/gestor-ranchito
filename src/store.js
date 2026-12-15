@@ -1,8 +1,8 @@
 // Almacén sobre IndexedDB: todos los datos viven en el dispositivo, así que la app funciona sin conexión.
 // Cada colección (recursos, animales, cultivos, tareas, movimientos) guarda objetos con un campo `id`.
 const DB_NAME = 'ranchito';
-const VERSION = 1;
-export const COLLECTIONS = ['recursos', 'movimientos', 'animales', 'cultivos', 'tareas'];
+const VERSION = 2; // 2: colección «comidas»
+export const COLLECTIONS = ['recursos', 'movimientos', 'animales', 'comidas', 'cultivos', 'tareas'];
 
 let db = null;
 // Si el navegador no deja usar IndexedDB (modo privado, vista incrustada), los datos viven solo en memoria
@@ -26,7 +26,10 @@ async function openIDB() {
     for (const c of COLLECTIONS) if (!d.objectStoreNames.contains(c)) d.createObjectStore(c, { keyPath: 'id' });
     if (!d.objectStoreNames.contains('ajustes')) d.createObjectStore('ajustes');
   };
+  r.onblocked = () => console.warn('Ranchito está abierto en otra pestaña con una versión anterior');
   db = await req(r);
+  // Si otra pestaña abre una versión nueva, esta suelta la base de datos y se recarga
+  db.onversionchange = () => { db.close(); location.reload(); };
   // Pide al navegador que no borre los datos aunque falte espacio
   navigator.storage?.persist?.().catch(() => {});
   return db;
