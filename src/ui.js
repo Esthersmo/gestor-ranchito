@@ -58,7 +58,8 @@ export function openDialog(html, onReady) {
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close();
   });
   dlg.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', close));
-  addEventListener('hashchange', close, { once: true }); // al ir a otra sección
+  addEventListener('hashchange', close); // al ir a otra sección
+  dlg.addEventListener('close', () => removeEventListener('hashchange', close));
   dlg.showModal();
   onReady?.(dlg, close);
   return { dlg, close };

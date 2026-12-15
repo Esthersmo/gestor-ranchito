@@ -3,6 +3,7 @@ import { count, isMemoryOnly } from './store.js';
 import { esc, cant } from './ui.js';
 import { vistaRecursos, montarRecursos, resumenRecursos } from './recursos.js';
 import { vistaAnimales, montarAnimales, comidasDeHoy } from './animales.js';
+import { vistaCultivos, montarCultivos, resumenCultivos } from './cultivos.js';
 export { toast } from './ui.js';
 
 // Secciones de la app. Las que aún no están hechas muestran lo que tendrán.
@@ -57,7 +58,7 @@ function saludo(d = new Date()) {
 }
 
 // ---- Navegación por #seccion (funciona en cualquier alojamiento y sin conexión) ----
-const VISTAS = { recursos: [vistaRecursos, montarRecursos], animales: [vistaAnimales, montarAnimales] };
+const VISTAS = { recursos: [vistaRecursos, montarRecursos], animales: [vistaAnimales, montarAnimales], cultivos: [vistaCultivos, montarCultivos] };
 const actual = () => {
   const id = location.hash.replace(/^#\/?/, '');
   return SECCIONES.find(s => s.id === id) || SECCIONES[0];
@@ -78,6 +79,7 @@ async function vistaInicio() {
   const { bajos } = await resumenRecursos();
   const comidas = await comidasDeHoy();
   const pendientes = comidas.filter(c => !c.hecha).length;
+  const cult = await resumenCultivos();
   return `
     <section class="panel panel-wood hero">
       <div class="hero-sun">${icon('sol', 56)}</div>
@@ -96,7 +98,7 @@ async function vistaInicio() {
         <a class="panel tile" href="#${s.id}">
           ${icon(s.icono, 44)}
           <span class="tile-name">${s.nombre}</span>
-          <span class="tile-count">${s.id === 'recursos' && bajos.length ? `<b class="txt-low">${bajos.length} por reponer</b>` : s.id === 'animales' && comidas.length ? (pendientes ? `<b class="txt-low">${pendientes} ${pendientes === 1 ? 'comida pendiente' : 'comidas pendientes'}</b>` : '¡Todos comidos!') : n ? `${n} ${n === 1 ? 'registro' : 'registros'}` : 'Aún vacío'}</span>
+          <span class="tile-count">${s.id === 'recursos' && bajos.length ? `<b class="txt-low">${bajos.length} por reponer</b>` : s.id === 'animales' && comidas.length ? (pendientes ? `<b class="txt-low">${pendientes} ${pendientes === 1 ? 'comida pendiente' : 'comidas pendientes'}</b>` : '¡Todos comidos!') : s.id === 'cultivos' && cult.creciendo ? (cult.listas ? `<b class="txt-ready">${cult.listas} ${cult.listas === 1 ? 'lista' : 'listas'} para cosechar</b>` : `${cult.creciendo} creciendo`) : n ? `${n} ${n === 1 ? 'registro' : 'registros'}` : 'Aún vacío'}</span>
         </a>`).join('')}
     </div>
     <section class="panel panel-note">

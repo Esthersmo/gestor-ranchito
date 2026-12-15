@@ -72,6 +72,7 @@ function filaComida(c, porId) {
 function tarjeta(a, porId, consumo) {
   const e = esp(a.especie);
   const rac = raciónTxt(a, porId);
+  const perdidas = (a.raciones || []).filter(r => !porId[r.recursoId]).length;
   // El recurso de su ración que antes se acaba
   const dias = (a.raciones || []).map(r => porId[r.recursoId] && diasQuedan(porId[r.recursoId], consumo[r.recursoId])).filter(d => d !== null && d !== undefined);
   const min = dias.length ? Math.min(...dias) : null;
@@ -85,6 +86,7 @@ function tarjeta(a, porId, consumo) {
         </span>
       </button>
       <p class="ani-rac">${rac ? `Cada toma: ${esc(rac)}` : 'Aún no tiene ración.'}</p>
+      ${perdidas ? `<p class="txt-low">${perdidas === 1 ? 'Una ración usaba un recurso' : `${perdidas} raciones usaban recursos`} que ya no está en el granero. Revisa la ficha.</p>` : ''}
       ${min !== null ? `<p class="ani-dias${min < 3 ? ' txt-low' : ''}">${min === 0 ? '¡No queda comida!' : `Comida para ${min} ${min === 1 ? 'día' : 'días'}`}</p>` : ''}
     </article>`;
 }
@@ -214,6 +216,8 @@ async function ficha(a, repintar) {
       <span class="rac-uni">${esc(porId[r.recursoId]?.unidad || '')}</span>
       <button type="button" class="btn btn-small btn-ghost" data-quitar aria-label="Quitar ración">✕</button>
     </div>`;
+  // Las raciones de recursos borrados no se pueden elegir: se quitan al abrir la ficha
+  a = { ...a, raciones: (a.raciones || []).filter(r => porId[r.recursoId]) };
   const salud = [...(a.salud || [])].sort((x, y) => y.fecha.localeCompare(x.fecha));
 
   openDialog(`

@@ -11,6 +11,7 @@ export const CATEGORIAS = [
   { id: 'herramientas', nombre: 'Herramientas', icono: 'herramientas' },
   { id: 'combustible', nombre: 'Combustible', icono: 'combustible' },
   { id: 'medicinas', nombre: 'Medicinas', icono: 'medicinas' },
+  { id: 'cosecha', nombre: 'Cosecha', icono: 'cesta' },
   { id: 'otros', nombre: 'Otros', icono: 'caja' },
 ];
 const UNIDADES = ['kg', 'sacos', 'balas', 'L', 'unidades', 'sobres', 'cajas', 'g'];
