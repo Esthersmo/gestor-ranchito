@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a4a22">
+<meta name="description" content="Gestiona las tareas del campo: animales, siembra, cosechas, limpieza, arreglos y recursos.">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Ranchito</title>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="sign">
+      <span class="sign-title">Ranchito</span>
+      <span class="sign-date" id="fecha"></span>
+    </div>
+    <div class="topbar-actions">
+      <span class="badge badge-offline" id="offline" hidden></span>
+      <button class="btn btn-small" id="instalar" hidden></button>
+    </div>
+  </header>
+
+  <nav class="nav" id="nav" aria-label="Secciones"></nav>
+
+  <main class="main" id="vista" tabindex="-1"></main>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

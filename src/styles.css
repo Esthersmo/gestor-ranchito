@@ -1,0 +1,157 @@
+/* Ranchito: estética de granja en pixel art (madera, pergamino y hierba) */
+:root {
+  --ink: #3b2412;
+  --ink-soft: #6b4a2b;
+  --wood-dark: #5a3416;
+  --wood: #8b5a2b;
+  --wood-light: #c68642;
+  --parch: #f4e1b0;
+  --parch-light: #fbefcf;
+  --parch-dark: #e2c48a;
+  --grass: #6aa52c;
+  --grass-dark: #4e8a1e;
+  --grass-light: #86c23f;
+  --accent: #c8452f;
+  --sky: #9ad7f5;
+  --px: 4px; /* tamaño de un «píxel» de los marcos */
+  --font: 'Pixelify Sans', ui-monospace, monospace;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  font-family: var(--font);
+  font-size: 18px;
+  line-height: 1.35;
+  color: var(--ink);
+  /* Hierba con matas de pixel */
+  background: var(--grass) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' shape-rendering='crispEdges'%3E%3Crect width='64' height='64' fill='%236aa52c'/%3E%3Cg fill='%2386c23f'%3E%3Crect x='6' y='8' width='4' height='4'/%3E%3Crect x='10' y='4' width='4' height='8'/%3E%3Crect x='40' y='36' width='4' height='4'/%3E%3Crect x='44' y='32' width='4' height='8'/%3E%3Crect x='24' y='52' width='4' height='4'/%3E%3C/g%3E%3Cg fill='%234e8a1e'%3E%3Crect x='28' y='16' width='4' height='4'/%3E%3Crect x='52' y='12' width='4' height='4'/%3E%3Crect x='12' y='40' width='4' height='4'/%3E%3Crect x='16' y='36' width='4' height='8'/%3E%3Crect x='52' y='56' width='4' height='4'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 64px 64px;
+  -webkit-font-smoothing: none;
+}
+img, svg { image-rendering: pixelated; }
+.px-icon { display: block; flex-shrink: 0; }
+a { color: inherit; }
+h1, h2, h3 { margin: 0 0 .3em; font-weight: 600; line-height: 1.1; }
+h1 { font-size: 1.7rem; }
+h2 { font-size: 1.3rem; }
+p { margin: 0 0 .6em; }
+p:last-child { margin-bottom: 0; }
+
+/* ---- Marcos pixel: esquinas recortadas + bordes por capas ---- */
+.pixel-corners, .panel, .btn, .sign, .nav-item, .badge, .toast {
+  clip-path: polygon(
+    0 var(--px), var(--px) var(--px), var(--px) 0,
+    calc(100% - var(--px)) 0, calc(100% - var(--px)) var(--px), 100% var(--px),
+    100% calc(100% - var(--px)), calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - var(--px)) 100%,
+    var(--px) 100%, var(--px) calc(100% - var(--px)), 0 calc(100% - var(--px))
+  );
+}
+
+.panel {
+  display: block;
+  background: var(--parch);
+  padding: 18px 20px;
+  box-shadow:
+    inset 0 0 0 var(--px) var(--wood-dark),
+    inset 0 0 0 calc(var(--px) * 2) var(--wood-light),
+    inset 0 0 0 calc(var(--px) * 3) var(--wood),
+    inset 0 calc(var(--px) * -4) 0 calc(var(--px) * 3) var(--parch-dark);
+  padding: calc(var(--px) * 3 + 14px) calc(var(--px) * 3 + 16px);
+  text-decoration: none;
+}
+.panel-wood {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 18px, rgb(0 0 0 / .12) 18px 22px),
+    var(--wood-light);
+  color: var(--parch-light);
+  text-shadow: 2px 2px 0 var(--wood-dark);
+  box-shadow:
+    inset 0 0 0 var(--px) var(--wood-dark),
+    inset 0 0 0 calc(var(--px) * 2) var(--wood);
+}
+.panel-note { background: var(--parch-light); font-size: .95rem; }
+
+/* ---- Botones ---- */
+.btn {
+  font: inherit; font-weight: 600; color: var(--parch-light);
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 16px; border: 0; cursor: pointer;
+  background: var(--accent);
+  box-shadow: inset 0 0 0 var(--px) var(--wood-dark), inset 0 calc(var(--px) * -2) 0 var(--px) #8f2c1c;
+  text-shadow: 2px 2px 0 rgb(0 0 0 / .3);
+  min-height: 44px;
+}
+.btn:active { transform: translateY(2px); }
+.btn-small { padding: 6px 12px; min-height: 36px; font-size: .9rem; }
+:focus-visible { outline: 3px dashed var(--ink); outline-offset: 3px; }
+
+/* ---- Estructura ---- */
+.app {
+  max-width: 1100px; margin: 0 auto; min-height: 100dvh;
+  display: grid; grid-template-rows: auto 1fr auto;
+  grid-template-areas: 'top' 'main' 'nav';
+  padding: max(10px, env(safe-area-inset-top)) 10px 0;
+}
+.topbar { grid-area: top; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; }
+.topbar-actions { display: flex; gap: 8px; align-items: center; }
+.sign {
+  display: flex; flex-direction: column; padding: 8px 16px 10px;
+  background: repeating-linear-gradient(0deg, transparent 0 10px, rgb(0 0 0 / .1) 10px 12px), var(--wood);
+  box-shadow: inset 0 0 0 var(--px) var(--wood-dark), inset 0 0 0 calc(var(--px) * 2) var(--wood-light);
+  color: var(--parch-light); text-shadow: 2px 2px 0 var(--wood-dark);
+}
+.sign-title { font-size: 1.5rem; font-weight: 600; letter-spacing: 1px; }
+.sign-date { font-size: .85rem; color: var(--parch); }
+.badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; font-size: .85rem;
+  background: var(--parch); box-shadow: inset 0 0 0 var(--px) var(--wood-dark);
+}
+
+.main { grid-area: main; display: flex; flex-direction: column; gap: 12px; padding-bottom: 16px; outline: none; }
+.hero, .section-head { display: flex; align-items: center; gap: 16px; }
+.hero p, .section-head p { color: var(--parch-light); }
+
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.tile { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; transition: transform .1s steps(2); }
+.tile:hover { transform: translateY(-3px); }
+.tile-name { font-weight: 600; font-size: 1.15rem; }
+.tile-count { font-size: .9rem; color: var(--ink-soft); }
+
+.list { margin: .4em 0 0; padding: 0; list-style: none; }
+.list li { padding-left: 22px; position: relative; margin: .3em 0; }
+.list li::before { content: ''; position: absolute; left: 4px; top: .45em; width: 8px; height: 8px; background: var(--grass-dark); box-shadow: 2px 2px 0 var(--wood-dark); }
+
+/* Barra de secciones: abajo en el móvil */
+.nav {
+  grid-area: nav; position: sticky; bottom: 0; z-index: 5;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+  padding: 8px 6px max(8px, env(safe-area-inset-bottom));
+  margin: 0 -10px;
+  background: repeating-linear-gradient(90deg, transparent 0 30px, rgb(0 0 0 / .1) 30px 32px), var(--wood);
+  box-shadow: inset 0 var(--px) 0 var(--wood-dark), inset 0 calc(var(--px) * 2) 0 var(--wood-light);
+}
+.nav-item {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px;
+  text-decoration: none; color: var(--parch-light); font-size: .8rem; text-shadow: 1px 1px 0 var(--wood-dark);
+}
+.nav-item.is-active { background: var(--parch); color: var(--ink); text-shadow: none; box-shadow: inset 0 0 0 var(--px) var(--wood-dark); }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  z-index: 20; display: flex; align-items: center; gap: 12px; padding: 12px 16px; max-width: calc(100% - 24px);
+  background: var(--parch-light); box-shadow: inset 0 0 0 var(--px) var(--wood-dark), inset 0 0 0 calc(var(--px) * 2) var(--wood-light);
+}
+[hidden] { display: none !important; }
+
+/* Ordenador: barra lateral y más columnas */
+@media (min-width: 820px) {
+  .app { grid-template-columns: 200px 1fr; grid-template-rows: auto 1fr; grid-template-areas: 'top top' 'nav main'; gap: 0 16px; padding: 16px; }
+  .nav { position: sticky; top: 16px; align-self: start; grid-template-columns: 1fr; margin: 0; padding: 12px; }
+  .nav { clip-path: polygon(0 var(--px), var(--px) var(--px), var(--px) 0, calc(100% - var(--px)) 0, calc(100% - var(--px)) var(--px), 100% var(--px), 100% calc(100% - var(--px)), calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - var(--px)) 100%, var(--px) 100%, var(--px) calc(100% - var(--px)), 0 calc(100% - var(--px))); box-shadow: inset 0 0 0 var(--px) var(--wood-dark), inset 0 0 0 calc(var(--px) * 2) var(--wood-light); }
+  .nav-item { flex-direction: row; gap: 10px; padding: 10px 12px; font-size: 1rem; }
+  .grid { grid-template-columns: repeat(4, 1fr); }
+  .toast { bottom: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
