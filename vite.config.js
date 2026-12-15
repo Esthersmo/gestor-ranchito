@@ -20,7 +20,8 @@ export default defineConfig({
   base: './',
   build: { target: 'es2022', assetsInlineLimit: 0 }, // fuentes como archivos (la CSP no admite data:)
   plugins: [
-    csp,
+    // La vista previa incrustada (ARTIFACT=1) ya trae su propia política de seguridad
+    ...(process.env.ARTIFACT ? [] : [csp]),
     VitePWA({
       strategies: 'injectManifest',
       srcDir: 'src',

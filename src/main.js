@@ -47,6 +47,9 @@ function setupInstall() {
 }
 
 function registerSW() {
+  try { registerSWUnsafe(); } catch (e) { /* vista incrustada sin service worker: la app funciona igual */ }
+}
+function registerSWUnsafe() {
   if (!('serviceWorker' in navigator) || import.meta.env.DEV) return;
   navigator.serviceWorker.register('./sw.js').then(reg => {
     const offerUpdate = w => toast('Hay una versión nueva de Ranchito.', 'Actualizar', () => w.postMessage('skip-waiting'));

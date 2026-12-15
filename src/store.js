@@ -5,9 +5,21 @@ const VERSION = 1;
 export const COLLECTIONS = ['recursos', 'movimientos', 'animales', 'cultivos', 'tareas'];
 
 let db = null;
+// Si el navegador no deja usar IndexedDB (modo privado, vista incrustada), los datos viven solo en memoria
+let mem = null;
+export const isMemoryOnly = () => !!mem;
 const req = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 
 export async function openStore() {
+  try {
+    return await openIDB();
+  } catch (e) {
+    mem = Object.fromEntries([...COLLECTIONS, 'ajustes'].map(c => [c, new Map()]));
+    return null;
+  }
+}
+
+async function openIDB() {
   const r = indexedDB.open(DB_NAME, VERSION);
   r.onupgradeneeded = () => {
     const d = r.result;
@@ -25,25 +37,29 @@ const done = tx => new Promise((res, rej) => { tx.oncomplete = res; tx.onerror =
 
 export const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
 
-export const all = name => req(os(name).getAll());
-export const get = (name, id) => req(os(name).get(id));
+export const all = async name => mem ? [...mem[name].values()].map(clone) : req(os(name).getAll());
+export const get = async (name, id) => mem ? clone(mem[name].get(id)) : req(os(name).get(id));
+const clone = o => o === undefined ? undefined : structuredClone(o);
 export async function put(name, item) {
   const now = new Date().toISOString();
   const obj = { ...item, id: item.id || newId(), creado: item.creado || now, actualizado: now };
+  if (mem) { mem[name].set(obj.id, clone(obj)); return obj; }
   const s = os(name, 'readwrite');
   s.put(obj);
   await done(s.transaction);
   return obj;
 }
 export async function remove(name, id) {
+  if (mem) { mem[name].delete(id); return; }
   const s = os(name, 'readwrite');
   s.delete(id);
   await done(s.transaction);
 }
-export const count = name => req(os(name).count());
+export const count = async name => mem ? mem[name].size : req(os(name).count());
 
-export const getSetting = key => req(os('ajustes').get(key));
+export const getSetting = async key => mem ? mem.ajustes.get(key) : req(os('ajustes').get(key));
 export async function setSetting(key, value) {
+  if (mem) { mem.ajustes.set(key, value); return; }
   const s = os('ajustes', 'readwrite');
   s.put(value, key);
   await done(s.transaction);

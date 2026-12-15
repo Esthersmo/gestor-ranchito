@@ -1,5 +1,8 @@
 import { icon } from './icons.js';
-import { count } from './store.js';
+import { count, isMemoryOnly } from './store.js';
+import { esc, num } from './ui.js';
+import { vistaRecursos, montarRecursos, resumenRecursos } from './recursos.js';
+export { toast } from './ui.js';
 
 // Secciones de la app. Las que aún no están hechas muestran lo que tendrán.
 export const SECCIONES = [
@@ -52,27 +55,8 @@ function saludo(d = new Date()) {
   return '¡Buenas noches!';
 }
 
-// ---- Avisos breves ----
-let toastTimer;
-export function toast(text, actionLabel, action) {
-  const el = document.getElementById('toast');
-  el.innerHTML = '';
-  const span = document.createElement('span');
-  span.textContent = text;
-  el.append(span);
-  if (actionLabel) {
-    const b = document.createElement('button');
-    b.className = 'btn btn-small';
-    b.textContent = actionLabel;
-    b.onclick = () => { el.hidden = true; action(); };
-    el.append(b);
-  }
-  el.hidden = false;
-  clearTimeout(toastTimer);
-  if (!actionLabel) toastTimer = setTimeout(() => { el.hidden = true; }, 3000);
-}
-
 // ---- Navegación por #seccion (funciona en cualquier alojamiento y sin conexión) ----
+const VISTAS = { recursos: [vistaRecursos, montarRecursos] };
 const actual = () => {
   const id = location.hash.replace(/^#\/?/, '');
   return SECCIONES.find(s => s.id === id) || SECCIONES[0];
@@ -81,7 +65,7 @@ const actual = () => {
 function pintarNav() {
   const sec = actual();
   document.getElementById('nav').innerHTML = SECCIONES.map(s => `
-    <a class="nav-item${s === sec ? ' is-active' : ''}" href="#/${s.id}" ${s === sec ? 'aria-current="page"' : ''}>
+    <a class="nav-item${s === sec ? ' is-active' : ''}" href="#${s.id}" ${s === sec ? 'aria-current="page"' : ''}>
       ${icon(s.icono, 28)}<span>${s.nombre}</span>
     </a>`).join('');
 }
@@ -90,6 +74,7 @@ async function vistaInicio() {
   const d = new Date();
   const est = estacion(d);
   const cuentas = await Promise.all(SECCIONES.filter(s => s.coleccion).map(async s => [s, await count(s.coleccion)]));
+  const { bajos } = await resumenRecursos();
   return `
     <section class="panel panel-wood hero">
       <div class="hero-sun">${icon('sol', 56)}</div>
@@ -98,16 +83,23 @@ async function vistaInicio() {
         <p>Hoy es el día ${est.dia} de ${est.nombre.toLowerCase()}. Esto es lo que hay en el rancho.</p>
       </div>
     </section>
+    ${bajos.length ? `
+      <a class="panel panel-alert" href="#recursos">
+        <h2>Por reponer</h2>
+        <p>${bajos.map(r => `<b>${esc(r.nombre)}</b> (${num(r.cantidad)} ${esc(r.unidad)})`).join(', ')}.</p>
+      </a>` : ''}
     <div class="grid">
       ${cuentas.map(([s, n]) => `
-        <a class="panel tile" href="#/${s.id}">
+        <a class="panel tile" href="#${s.id}">
           ${icon(s.icono, 44)}
           <span class="tile-name">${s.nombre}</span>
-          <span class="tile-count">${n ? `${n} ${n === 1 ? 'registro' : 'registros'}` : 'Aún vacío'}</span>
+          <span class="tile-count">${s.id === 'recursos' && bajos.length ? `<b class="txt-low">${bajos.length} por reponer</b>` : n ? `${n} ${n === 1 ? 'registro' : 'registros'}` : 'Aún vacío'}</span>
         </a>`).join('')}
     </div>
     <section class="panel panel-note">
-      <p><strong>Todo se guarda en este dispositivo.</strong> Puedes usar Ranchito en el campo aunque no haya cobertura.</p>
+      ${isMemoryOnly()
+        ? '<p><strong>Modo de prueba.</strong> Este navegador no deja guardar datos aquí, así que lo que apuntes se borra al cerrar la página. Instalada en el móvil, Ranchito guarda todo en el dispositivo.</p>'
+        : '<p><strong>Todo se guarda en este dispositivo.</strong> Puedes usar Ranchito en el campo aunque no haya cobertura.</p>'}
     </section>`;
 }
 
@@ -127,14 +119,20 @@ function vistaSeccion(s) {
     </section>`;
 }
 
-async function pintar() {
+async function pintar(mismaVista = false) {
   const sec = actual();
   pintarNav();
+  const v = VISTAS[sec.id];
+  const html = sec.id === 'inicio' ? await vistaInicio() : v ? await v[0](sec) : vistaSeccion(sec);
+  if (sec !== actual()) return; // se cambió de sección mientras tanto
+  // Una vista nueva sustituye al <main> para soltar los eventos de la anterior
   const main = document.getElementById('vista');
-  main.innerHTML = sec.id === 'inicio' ? await vistaInicio() : vistaSeccion(sec);
+  const fresh = main.cloneNode(false);
+  fresh.innerHTML = html;
+  main.replaceWith(fresh);
+  v?.[1](fresh, () => pintar(true));
   document.title = sec.id === 'inicio' ? 'Ranchito' : `${sec.nombre} · Ranchito`;
-  main.focus({ preventScroll: true });
-  scrollTo(0, 0);
+  if (!mismaVista) { fresh.focus({ preventScroll: true }); scrollTo(0, 0); }
 }
 
 function pintarFecha() {
@@ -147,6 +145,6 @@ function pintarFecha() {
 export function startApp() {
   pintarFecha();
   setInterval(pintarFecha, 60_000);
-  addEventListener('hashchange', pintar);
+  addEventListener('hashchange', () => pintar());
   pintar();
 }
