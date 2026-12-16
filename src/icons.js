@@ -16,6 +16,7 @@ const PAL = {
   c: '#f4e1b0', // pergamino
   C: '#fffaf0', // blanco
   o: '#e08a2c', // naranja
+  O: '#f0a95a', // naranja claro
 };
 
 const GRIDS = {
@@ -436,6 +437,21 @@ const GRIDS = {
     '.kWWWWWWkkw.',
     '.kWWWWWWWk..',
     '.kwk..kwk...',
+  ],
+  gato: [
+    'k.....k.....',
+    'kok..kok....',
+    'koOkkOok....',
+    'kOOOOOOk....',
+    'kOgOOgOk....',
+    'kOOOrOOk....',
+    '.kOOOOk.....',
+    '..kOOk...k..',
+    '.kOoOOk..kk.',
+    '.kOoOOOk.kO.',
+    '.kOoOOOOkOk.',
+    '.kOOOOOOOk..',
+    '.kok..kok...',
   ],
 };
 
