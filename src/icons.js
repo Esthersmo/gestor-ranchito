@@ -453,6 +453,21 @@ const GRIDS = {
     '.kOOOOOOOk..',
     '.kok..kok...',
   ],
+  caballo: [
+    '....kk......',
+    '...kwwk.....',
+    '..kkwwWk....',
+    '.kwwwkwWk...',
+    'kwwwwwkWk...',
+    'kwkwwwwkWk..',
+    'kwwwwwwkWk..',
+    '.kkkwwwwkWk.',
+    '...kwwwwwkWk',
+    '...kwwwwwwkk',
+    '...kwwwwwwk.',
+    '...kwk..kwk.',
+    '...kkk..kkk.',
+  ],
 };
 
 export function icon(name, size = 28, label = '') {
