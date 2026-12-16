@@ -5,6 +5,10 @@ import { esc, num, cant, uni, parseNum, fechaCorta, toast, openDialog } from './
 
 export const CATEGORIAS = [
   { id: 'pienso', nombre: 'Pienso', icono: 'recursos' },
+  { id: 'blanda', nombre: 'Comida blanda', icono: 'lata' },
+  { id: 'grano', nombre: 'Grano', icono: 'grano' },
+  { id: 'verdura', nombre: 'Verdura y fruta', icono: 'zanahoria' },
+  { id: 'suplementos', nombre: 'Suplementos', icono: 'sal' },
   { id: 'paja', nombre: 'Paja y forraje', icono: 'paja' },
   { id: 'semillas', nombre: 'Semillas', icono: 'semillas' },
   { id: 'abono', nombre: 'Abono', icono: 'abono' },
@@ -14,7 +18,9 @@ export const CATEGORIAS = [
   { id: 'cosecha', nombre: 'Cosecha', icono: 'cesta' },
   { id: 'otros', nombre: 'Otros', icono: 'caja' },
 ];
-const UNIDADES = ['kg', 'sacos', 'balas', 'L', 'unidades', 'sobres', 'cajas', 'g'];
+const UNIDADES = ['kg', 'sacos', 'balas', 'L', 'unidades', 'latas', 'raciones', 'sobres', 'cajas', 'g'];
+// Categorías que son comida para los animales (salen primero al elegir una ración)
+export const COMIDA = ['pienso', 'blanda', 'grano', 'paja', 'verdura', 'suplementos'];
 const cat = id => CATEGORIAS.find(c => c.id === id) || CATEGORIAS.at(-1);
 
 const EJEMPLOS = [

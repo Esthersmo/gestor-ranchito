@@ -4,7 +4,7 @@ export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;'
 const nf = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
 export const num = n => nf.format(Number(n) || 0);
 // «1 saco», «2 sacos»
-const SINGULAR = { sacos: 'saco', balas: 'bala', unidades: 'unidad', sobres: 'sobre', cajas: 'caja' };
+const SINGULAR = { sacos: 'saco', balas: 'bala', unidades: 'unidad', sobres: 'sobre', cajas: 'caja', latas: 'lata', raciones: 'ración' };
 export const uni = (n, u) => (Number(n) === 1 && SINGULAR[u]) || u;
 export const cant = (n, u) => `${num(n)} ${uni(n, u)}`;
 // Fecha local AAAA-MM-DD (no UTC)

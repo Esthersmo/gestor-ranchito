@@ -3,7 +3,7 @@
 import { icon } from './icons.js';
 import { all, get, put, remove } from './store.js';
 import { esc, num, cant, parseNum, fechaCorta, hoyISO, toast, openDialog } from './ui.js';
-import { gastar, deshacerMovimiento, consumoDiario, diasQuedan, CATEGORIAS } from './recursos.js';
+import { gastar, deshacerMovimiento, consumoDiario, diasQuedan, CATEGORIAS, COMIDA } from './recursos.js';
 
 export const ESPECIES = [
   { id: 'gallina', nombre: 'Gallina', plural: 'gallinas', icono: 'animales' },
@@ -21,6 +21,22 @@ export const ESPECIES = [
 ];
 const esp = id => ESPECIES.find(e => e.id === id) || ESPECIES.at(-1);
 const cuantosTxt = a => `${num(a.cuantos)} ${a.cuantos === 1 ? esp(a.especie).nombre.toLowerCase() : esp(a.especie).plural}`;
+
+// Comidas típicas de cada especie: [nombre en el granero, categoría, unidad]
+const COMIDAS_TIPICAS = {
+  gallina: [['Pienso de gallinas', 'pienso', 'kg'], ['Grano mezclado', 'grano', 'kg'], ['Verdura y sobras', 'verdura', 'kg'], ['Conchilla (calcio)', 'suplementos', 'kg']],
+  pato: [['Pienso de patos', 'pienso', 'kg'], ['Grano mezclado', 'grano', 'kg'], ['Verdura y sobras', 'verdura', 'kg']],
+  codorniz: [['Pienso de codornices', 'pienso', 'kg'], ['Grano mezclado', 'grano', 'kg']],
+  conejo: [['Pienso de conejos', 'pienso', 'kg'], ['Heno', 'paja', 'kg'], ['Verdura y sobras', 'verdura', 'kg']],
+  cerdo: [['Pienso de cerdos', 'pienso', 'kg'], ['Maíz en grano', 'grano', 'kg'], ['Verdura y sobras', 'verdura', 'kg']],
+  oveja: [['Heno', 'paja', 'kg'], ['Pienso de ovejas', 'pienso', 'kg'], ['Bloque de sal', 'suplementos', 'unidades']],
+  cabra: [['Heno', 'paja', 'kg'], ['Pienso de cabras', 'pienso', 'kg'], ['Bloque de sal', 'suplementos', 'unidades']],
+  vaca: [['Heno', 'paja', 'kg'], ['Pienso de vacas', 'pienso', 'kg'], ['Bloque de sal', 'suplementos', 'unidades']],
+  caballo: [['Heno', 'paja', 'kg'], ['Pienso de caballos', 'pienso', 'kg'], ['Zanahorias', 'verdura', 'kg'], ['Bloque de sal', 'suplementos', 'unidades']],
+  perro: [['Pienso de perro', 'pienso', 'kg'], ['Comida blanda de perro', 'blanda', 'latas'], ['Premios de perro', 'suplementos', 'unidades']],
+  gato: [['Pienso de gato', 'pienso', 'kg'], ['Comida húmeda de gato', 'blanda', 'latas'], ['Premios de gato', 'suplementos', 'unidades']],
+  otro: [['Pienso', 'pienso', 'kg'], ['Comida blanda', 'blanda', 'latas'], ['Verdura y sobras', 'verdura', 'kg']],
+};
 
 export const TOMAS = { 1: ['Comida del día'], 2: ['Mañana', 'Tarde'], 3: ['Mañana', 'Mediodía', 'Tarde'] };
 const tomasDe = a => TOMAS[a.tomas] || TOMAS[1];
@@ -206,7 +222,7 @@ async function ficha(a, repintar) {
   const nuevo = !a;
   a = a || { nombre: '', especie: 'gallina', cuantos: 1, tomas: 2, raciones: [], notas: '', salud: [] };
   const recursos = (await all('recursos')).sort((x, y) => {
-    const orden = c => ['pienso', 'paja'].includes(c) ? 0 : 1; // pienso y paja primero
+    const orden = c => COMIDA.includes(c) ? 0 : 1; // la comida primero
     return orden(x.categoria) - orden(y.categoria) || x.nombre.localeCompare(y.nombre, 'es');
   });
   const porId = Object.fromEntries(recursos.map(r => [r.id, r]));
@@ -244,10 +260,12 @@ async function ficha(a, repintar) {
       </div>
       <fieldset class="racs">
         <legend>Ración en cada toma <span class="hint">(para todo el grupo)</span></legend>
-        ${recursos.length
-          ? `<div class="rac-list">${(a.raciones?.length ? a.raciones : [{}]).map(filaRacion).join('')}</div>
-             <button type="button" class="btn btn-small btn-ghost" data-mas>+ Otra ración</button>`
-          : '<p class="hint">Primero apunta el pienso o la paja en <a href="#recursos">Recursos</a>; luego podrás elegirlo aquí.</p>'}
+        <div class="rac-list">${(a.raciones?.length ? a.raciones : [{}]).map(filaRacion).join('')}</div>
+        <button type="button" class="btn btn-small btn-ghost" data-mas>+ Otra ración</button>
+        <div class="tipicas">
+          <span class="hint">Comida típica (se apunta en el granero si no está):</span>
+          <div class="chips chips-wrap" id="tipicas"></div>
+        </div>
       </fieldset>
       <label>Notas <span class="hint">(opcional)</span>
         <textarea name="notas" rows="2" maxlength="300" placeholder="Raza, dónde están, cuándo se compraron…">${esc(a.notas || '')}</textarea>
@@ -272,11 +290,43 @@ async function ficha(a, repintar) {
     if (nuevo) f.nombre.focus();
     const fail = m => { err.textContent = m; err.hidden = false; err.scrollIntoView({ block: 'nearest' }); };
     dlg.querySelector('[data-mas]')?.addEventListener('click', () => lista.insertAdjacentHTML('beforeend', filaRacion()));
+    // Sugerencias de comida según la especie elegida
+    const tipicas = dlg.querySelector('#tipicas');
+    const pintarTipicas = () => {
+      const usados = new Set([...dlg.querySelectorAll('.rac-row select')].map(s => porId[s.value]?.nombre.toLowerCase()).filter(Boolean));
+      const lista = (COMIDAS_TIPICAS[f.especie.value] || COMIDAS_TIPICAS.otro).filter(([n]) => !usados.has(n.toLowerCase()));
+      tipicas.innerHTML = lista.length
+        ? lista.map(([n, c]) => `<button type="button" class="chip" data-tipica="${esc(n)}">${icon(CATEGORIAS.find(x => x.id === c)?.icono || 'caja', 18)}${esc(n)}</button>`).join('')
+        : '<span class="hint">Ya tiene todas las comidas típicas.</span>';
+    };
+    f.addEventListener('change', e => { if (e.target.name === 'especie' || e.target.name === 'rac-recurso') pintarTipicas(); });
+    tipicas.addEventListener('click', async e => {
+      const b = e.target.closest('[data-tipica]');
+      if (!b) return;
+      const [n, cat, unidad] = (COMIDAS_TIPICAS[f.especie.value] || COMIDAS_TIPICAS.otro).find(([x]) => x === b.dataset.tipica);
+      let rec = recursos.find(r => r.nombre.toLowerCase() === n.toLowerCase());
+      if (!rec) {
+        rec = await put('recursos', { nombre: n, categoria: cat, cantidad: 0, unidad, minimo: 0, notas: '' });
+        recursos.push(rec); porId[rec.id] = rec;
+        const opt = `<option value="${esc(rec.id)}">${esc(rec.nombre)} (${esc(rec.unidad)}) · ${esc(catNombre(rec.categoria))}</option>`;
+        dlg.querySelectorAll('.rac-row select').forEach(s => s.insertAdjacentHTML('beforeend', opt));
+        toast(`${n} apuntado en el granero (con 0 ${unidad}: recuerda poner cuánto tienes).`);
+      }
+      // Usa una fila vacía si la hay; si no, añade otra
+      let row = [...dlg.querySelectorAll('.rac-row')].find(r => !r.querySelector('select').value);
+      if (!row) { lista.insertAdjacentHTML('beforeend', filaRacion()); row = lista.lastElementChild; }
+      row.querySelector('select').value = rec.id;
+      row.querySelector('.rac-uni').textContent = rec.unidad;
+      row.querySelector('input').focus();
+      pintarTipicas();
+    });
+    pintarTipicas();
     dlg.addEventListener('click', e => {
       const q = e.target.closest('[data-quitar]');
       if (!q) return;
       if (lista.children.length > 1) q.closest('.rac-row').remove();
       else { const row = q.closest('.rac-row'); row.querySelector('select').value = ''; row.querySelector('input').value = ''; row.querySelector('.rac-uni').textContent = ''; }
+      pintarTipicas();
     });
     dlg.addEventListener('change', e => {
       if (e.target.name === 'rac-recurso') e.target.closest('.rac-row').querySelector('.rac-uni').textContent = porId[e.target.value]?.unidad || '';
