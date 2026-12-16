@@ -4,6 +4,7 @@ import { esc, cant } from './ui.js';
 import { vistaRecursos, montarRecursos, resumenRecursos } from './recursos.js';
 import { vistaAnimales, montarAnimales, comidasDeHoy } from './animales.js';
 import { vistaCultivos, montarCultivos, resumenCultivos, crecimiento } from './cultivos.js';
+import { OPCIONES as FONDOS, fondoActual, elegirFondo, muestra } from './fondos.js';
 import { vistaTareas, montarTareas, tareasDeHoy, estadoTarea } from './tareas.js';
 export { toast } from './ui.js';
 
@@ -59,6 +60,13 @@ function saludo(d = new Date()) {
 }
 
 // ---- Navegación por #seccion (funciona en cualquier alojamiento y sin conexión) ----
+// Inicio solo necesita el selector de fondo
+const montarInicio = (main, repintar) => main.addEventListener('click', async e => {
+  const b = e.target.closest('[data-fondo]');
+  if (!b) return;
+  await elegirFondo(b.dataset.fondo);
+  repintar();
+});
 const VISTAS = { recursos: [vistaRecursos, montarRecursos], animales: [vistaAnimales, montarAnimales], cultivos: [vistaCultivos, montarCultivos], tareas: [vistaTareas, montarTareas] };
 const actual = () => {
   const id = location.hash.replace(/^#\/?/, '');
@@ -126,6 +134,12 @@ async function vistaInicio() {
           <span class="tile-count">${tileTxt(s, n)}</span>
         </a>`).join('')}
     </div>
+    <section class="panel">
+      <h2>Fondo del rancho</h2>
+      <div class="fondos" role="radiogroup" aria-label="Fondo de la app">
+        ${FONDOS.map(f => `<button class="fondo${f.id === fondoActual ? ' is-on' : ''}" role="radio" aria-checked="${f.id === fondoActual}" data-fondo="${f.id}"><span class="fondo-img" style="${muestra(f.id)}"></span><span>${f.nombre}</span></button>`).join('')}
+      </div>
+    </section>
     <section class="panel panel-note">
       ${isMemoryOnly()
         ? '<p><strong>Modo de prueba.</strong> Este navegador no deja guardar datos aquí, así que lo que apuntes se borra al cerrar la página. Instalada en el móvil, Ranchito guarda todo en el dispositivo.</p>'
@@ -160,7 +174,7 @@ async function pintar(mismaVista = false) {
   const fresh = main.cloneNode(false);
   fresh.innerHTML = html;
   main.replaceWith(fresh);
-  v?.[1](fresh, () => pintar(true));
+  (sec.id === 'inicio' ? montarInicio : v?.[1])?.(fresh, () => pintar(true));
   document.title = sec.id === 'inicio' ? 'Ranchito' : `${sec.nombre} · Ranchito`;
   if (!mismaVista) { fresh.focus({ preventScroll: true }); scrollTo(0, 0); }
 }
