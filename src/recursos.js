@@ -102,7 +102,7 @@ export async function vistaRecursos(seccion) {
 
   const cabecera = `
     <section class="panel panel-wood section-head">
-      ${icon(seccion.icono, 56)}
+      ${icon(seccion.icono, 48)}
       <div>
         <h1>${seccion.nombre}</h1>
         <p>${rs.length ? `${rs.length} ${rs.length === 1 ? 'cosa guardada' : 'cosas guardadas'} en el granero${bajos.length ? `, ${bajos.length} por reponer` : ''}.` : seccion.lema}</p>

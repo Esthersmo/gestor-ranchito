@@ -59,13 +59,13 @@ function filaComida(c, porId) {
     <li class="feed${c.hecha ? ' is-done' : ''}" data-id="${esc(a.id)}" data-toma="${c.toma}">
       ${icon(e.icono, 32)}
       <span class="feed-text">
-        <b>${esc(a.nombre)}</b> <span class="feed-toma">${esc(c.nombreToma)}</span>
+        <b>${esc(a.nombre)}</b> <span class="tag">${esc(c.nombreToma)}</span>
         <span class="feed-rac">${rac ? esc(rac) : 'Sin ración: añádela en la ficha'}</span>
       </span>
       ${c.hecha
         ? `<span class="feed-ok">Hecho ${new Date(c.hecha.fecha).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}</span>
            <button class="btn btn-small btn-ghost" data-act="deshacer" aria-label="Deshacer comida de ${esc(a.nombre)}">Deshacer</button>`
-        : `<button class="btn btn-small btn-green" data-act="comer">${icon('cuenco', 18)}Dar de comer</button>`}
+        : `<button class="btn btn-small btn-green" data-act="comer" aria-label="Dar de comer a ${esc(a.nombre)} (${esc(c.nombreToma.toLowerCase())})">Hecho</button>`}
     </li>`;
 }
 
@@ -79,7 +79,7 @@ function tarjeta(a, porId, consumo) {
   return `
     <article class="panel ani" data-id="${esc(a.id)}">
       <button class="res-main" data-act="ficha" aria-label="Ficha de ${esc(a.nombre)}">
-        ${icon(e.icono, 44)}
+        ${icon(e.icono, 40)}
         <span class="res-text">
           <span class="res-name">${esc(a.nombre)}</span>
           <span class="res-cat">${esc(cuantosTxt(a))} · ${a.tomas || 1} ${a.tomas === 1 ? 'toma' : 'tomas'} al día</span>
@@ -100,7 +100,7 @@ export async function vistaAnimales(seccion) {
 
   const cabecera = `
     <section class="panel panel-wood section-head">
-      ${icon(seccion.icono, 56)}
+      ${icon(seccion.icono, 48)}
       <div>
         <h1>${seccion.nombre}</h1>
         <p>${animales.length ? `${num(total)} ${total === 1 ? 'animal' : 'animales'} en ${animales.length} ${animales.length === 1 ? 'ficha' : 'fichas'}.` : seccion.lema}</p>

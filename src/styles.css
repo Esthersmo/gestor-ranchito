@@ -307,7 +307,6 @@ body { overflow-x: clip; }
 @media (min-width: 1400px) {
   .app { max-width: 1320px; grid-template-columns: 220px minmax(0, 1fr); gap: 0 20px; }
   .sign { width: 220px; }
-  body { font-size: 19px; }
 }
 @media (min-width: 820px) { .chips { flex-wrap: wrap; overflow: visible; } }
 
@@ -382,3 +381,63 @@ input[type=date] { min-width: 0; }
 .today-go { font-size: 1.6rem; color: var(--wood); }
 .mov-4 { grid-template-columns: auto minmax(0, 1fr) auto auto; }
 @media (max-width: 380px) { .cats-3 { grid-template-columns: minmax(0, 1fr); } }
+
+/* ===================== Escala única de tamaños ===================== */
+/* Texto: meta 14 · secundario 15 · cuerpo 17 · título de bloque 21 · título de página 26
+   Iconos: 18 en línea · 28 barra · 32 filas · 40 tarjetas · 48 cabeceras y casillas · 64 vacíos
+   Pesos: 400 normal y 600 destacado (la fuente no tiene negrita 700) */
+:root { --fs-meta: 14px; --fs-sm: 15px; --fs-md: 17px; --fs-lg: 21px; --fs-xl: 26px; }
+@media (min-width: 820px) { :root { --fs-meta: 14px; --fs-sm: 16px; --fs-md: 18px; --fs-lg: 22px; --fs-xl: 30px; } }
+@media (max-width: 380px) { :root { --fs-meta: 13px; --fs-sm: 14px; --fs-md: 16px; --fs-lg: 19px; --fs-xl: 23px; } }
+body { font-size: var(--fs-md); line-height: 1.35; }
+b, strong { font-weight: 600; }
+h1 { font-size: var(--fs-xl); line-height: 1.1; }
+h2 { font-size: var(--fs-lg); line-height: 1.15; }
+h3 { font-size: var(--fs-md); line-height: 1.2; }
+.panel p, .panel li, .ani p, .crop p { font-size: var(--fs-md); }
+/* Cabeceras de sección: título + descripción secundaria */
+.section-head p, .hero p { font-size: var(--fs-sm); margin: 0; }
+.section-head h1, .hero h1 { margin-bottom: 4px; }
+/* Cartel */
+.sign-title { font-size: var(--fs-lg); }
+.sign-date { font-size: var(--fs-meta); }
+/* Elementos de lista: título = cuerpo, línea secundaria = meta */
+.res-name, .tile-name, .task-main b, .feed-text b, .today-row b { font-size: var(--fs-md); font-weight: 600; }
+.res-cat, .task-sub, .feed-rac, .mov-d, .hint, .tile-count, .badge { font-size: var(--fs-meta); }
+.mov, .mov-t { font-size: var(--fs-sm); }
+/* Líneas de estado (días que quedan, cuándo se cosecha…) */
+.res-dias, .ani-dias, .crop-when, .crop-got, .feed-ok, .feed-all { font-size: var(--fs-sm) !important; font-weight: 600; }
+.ani-rac { font-size: var(--fs-sm) !important; color: var(--ink-soft); }
+.res-qty { font-size: var(--fs-sm); }
+.res-qty b { font-size: var(--fs-lg); }
+.feed-count { font-size: var(--fs-sm); }
+/* Etiquetas */
+.tag { display: inline-block; font-size: var(--fs-meta); line-height: 1.3; padding: 0 6px; color: var(--parch-light); background: var(--wood); vertical-align: 2px; font-weight: 400; }
+.tag-urg { background: var(--accent); color: #fff; }
+/* Controles */
+.btn { font-size: var(--fs-md); }
+.btn-small, .chip { font-size: var(--fs-sm); }
+.nav-item { font-size: 13px; }
+@media (min-width: 820px) { .nav-item { font-size: var(--fs-sm); } }
+.form label, legend { font-size: var(--fs-md); }
+.cat-opt { font-size: var(--fs-sm) !important; }
+.toolbar-title { font-size: var(--fs-lg); }
+/* Filas de comidas = mismo patrón que las tareas */
+.feed { grid-template-columns: auto minmax(0, 1fr) auto; }
+.feed > .btn, .feed.is-done .btn { grid-column: 3; grid-row: 1; }
+.feed.is-done .feed-ok { grid-column: 2; grid-row: 2; }
+.feed.is-done { grid-template-rows: auto auto; }
+@media (max-width: 420px) {
+  .feed { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .feed > .btn, .feed.is-done .btn { grid-column: 3; grid-row: 1; justify-content: center; }
+}
+/* Móvil: cabeceras más compactas */
+@media (max-width: 599px) {
+  .section-head .px-icon, .hero .px-icon { width: 40px; height: auto; }
+  .section-head, .hero { gap: 12px; }
+}
+.hero-sun { flex: none; }
+.panel-alert p, .panel-ready p { font-size: var(--fs-sm); }
+.panel .mov, .cal-mes ul > li { font-size: var(--fs-sm); }
+.cal-mes h3 { font-size: var(--fs-md); }
+.cal-mes li span { font-size: var(--fs-meta); }

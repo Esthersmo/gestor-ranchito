@@ -58,7 +58,7 @@ function tarjeta(s) {
   return `
     <article class="panel crop${c.lista ? ' crop-ready' : ''}" data-id="${esc(s.id)}">
       <button class="res-main" data-act="ficha" aria-label="Ficha de ${esc(s.cultivo)}">
-        ${icon('fase' + c.fase, 44)}
+        ${icon('fase' + c.fase, 40)}
         <span class="res-text">
           <span class="res-name">${esc(s.cultivo)}</span>
           <span class="res-cat">${esc(s.parcela || 'Sin parcela')} · sembrado el ${fechaTxt(s.fechaSiembra)}</span>
@@ -87,7 +87,7 @@ export async function vistaCultivos(seccion) {
 
   const cabecera = `
     <section class="panel panel-wood section-head">
-      ${icon(seccion.icono, 56)}
+      ${icon(seccion.icono, 48)}
       <div>
         <h1>${seccion.nombre}</h1>
         <p>${activas.length ? `${activas.length} ${activas.length === 1 ? 'siembra creciendo' : 'siembras creciendo'} en ${parcelas.length} ${parcelas.length === 1 ? 'parcela' : 'parcelas'}${listas.length ? `, ${listas.length} ${listas.length === 1 ? 'lista' : 'listas'} para cosechar` : ''}.` : seccion.lema}</p>

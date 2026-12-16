@@ -52,9 +52,9 @@ function fila(t, porId) {
   const mat = t.material && porId[t.material.recursoId];
   return `
     <li class="task task-${e.grupo}${t.urgente ? ' is-urgent' : ''}" data-id="${esc(t.id)}">
-      ${icon(tp.icono, 28)}
+      ${icon(tp.icono, 32)}
       <button class="task-main" data-act="ficha" aria-label="Editar ${esc(t.titulo)}">
-        <span><b>${esc(t.titulo)}</b>${t.urgente ? ' <span class="tag-urg">Urgente</span>' : ''}</span>
+        <span><b>${esc(t.titulo)}</b>${t.urgente ? ' <span class="tag tag-urg">Urgente</span>' : ''}</span>
         <span class="task-sub">${esc(cuandoTxt(t, e))}${t.lugar ? ` · ${esc(t.lugar)}` : ''}${t.repetir ? ` · ${esc(repTxt(t.repetir).toLowerCase())}` : ''}${mat ? ` · gasta ${esc(cant(t.material.cantidad, mat.unidad))} de ${esc(mat.nombre)}` : ''}</span>
       </button>
       <button class="btn btn-small btn-green" data-act="hecho">Hecho</button>
@@ -75,7 +75,7 @@ export async function vistaTareas(seccion) {
 
   const cabecera = `
     <section class="panel panel-wood section-head">
-      ${icon(seccion.icono, 56)}
+      ${icon(seccion.icono, 48)}
       <div>
         <h1>${seccion.nombre}</h1>
         <p>${todas.length ? (pendientesHoy ? `${pendientesHoy} ${pendientesHoy === 1 ? 'tarea' : 'tareas'} para hoy${grupos.atrasada.length ? `, ${grupos.atrasada.length} ${grupos.atrasada.length === 1 ? 'atrasada' : 'atrasadas'}` : ''}.` : 'Al día: nada pendiente para hoy.') : seccion.lema}</p>
