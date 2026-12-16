@@ -468,6 +468,21 @@ const GRIDS = {
     '...kwk..kwk.',
     '...kkk..kkk.',
   ],
+  codorniz: [
+    '....k.......',
+    '...kk.......',
+    '..kWWk......',
+    '.kWkWWk.....',
+    'kyWWWWk.....',
+    '.kCWWWWkkk..',
+    '..kWkWWWWWk.',
+    '.kWWWkWkWWWk',
+    '.kWkWWWWkWWk',
+    '.kCCWkWWWWk.',
+    '..kCCCCCkk..',
+    '...kkkkk....',
+    '....y..y....',
+  ],
 };
 
 export function icon(name, size = 28, label = '') {

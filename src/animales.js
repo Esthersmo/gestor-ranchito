@@ -8,6 +8,7 @@ import { gastar, deshacerMovimiento, consumoDiario, diasQuedan, CATEGORIAS } fro
 export const ESPECIES = [
   { id: 'gallina', nombre: 'Gallina', plural: 'gallinas', icono: 'animales' },
   { id: 'pato', nombre: 'Pato', plural: 'patos', icono: 'pato' },
+  { id: 'codorniz', nombre: 'Codorniz', plural: 'codornices', icono: 'codorniz' },
   { id: 'conejo', nombre: 'Conejo', plural: 'conejos', icono: 'conejo' },
   { id: 'cerdo', nombre: 'Cerdo', plural: 'cerdos', icono: 'cerdo' },
   { id: 'oveja', nombre: 'Oveja', plural: 'ovejas', icono: 'oveja' },
