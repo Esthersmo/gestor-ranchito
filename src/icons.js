@@ -422,6 +422,21 @@ const GRIDS = {
     '..kCCCCCk...',
     '...kkkkk....',
   ],
+  perro: [
+    'kk.....kk...',
+    'kwk...kwk...',
+    'kwWkkkWwk...',
+    '.kWWWWWWk...',
+    '.kWkWWkWk...',
+    '.kWWWWWWk...',
+    '..kWkkWk....',
+    '..kWWrWk....',
+    '...kkkk.....',
+    '..kWWWWk..k.',
+    '.kWWWWWWkkw.',
+    '.kWWWWWWWk..',
+    '.kwk..kwk...',
+  ],
 };
 
 export function icon(name, size = 28, label = '') {

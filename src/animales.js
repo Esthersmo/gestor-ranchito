@@ -13,6 +13,7 @@ export const ESPECIES = [
   { id: 'oveja', nombre: 'Oveja', plural: 'ovejas', icono: 'oveja' },
   { id: 'cabra', nombre: 'Cabra', plural: 'cabras', icono: 'cabra' },
   { id: 'vaca', nombre: 'Vaca', plural: 'vacas', icono: 'vaca' },
+  { id: 'perro', nombre: 'Perro', plural: 'perros', icono: 'perro' },
   { id: 'otro', nombre: 'Otro', plural: 'animales', icono: 'huella' },
 ];
 const esp = id => ESPECIES.find(e => e.id === id) || ESPECIES.at(-1);
