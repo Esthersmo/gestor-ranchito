@@ -2,7 +2,7 @@
 // Dar de comer descuenta la ración del recurso (pienso, paja…) en el granero.
 import { icon } from './icons.js';
 import { all, get, put, remove } from './store.js';
-import { esc, num, cant, parseNum, fechaCorta, hoyISO, toast, openDialog } from './ui.js';
+import { esc, num, cant, parseNum, fechaCorta, hoyISO, toast, openDialog, botonQuitar, confirmarQuitar, quitarConDeshacer } from './ui.js';
 import { gastar, deshacerMovimiento, consumoDiario, diasQuedan, CATEGORIAS, COMIDA } from './recursos.js';
 
 export const ESPECIES = [
@@ -108,6 +108,10 @@ function tarjeta(a, porId, consumo) {
       <p class="ani-rac">${rac ? `Cada toma: ${esc(rac)}` : 'Aún no tiene ración.'}</p>
       ${perdidas ? `<p class="txt-low">${perdidas === 1 ? 'Una ración usaba un recurso' : `${perdidas} raciones usaban recursos`} que ya no está en el granero. Revisa la ficha.</p>` : ''}
       ${min !== null ? `<p class="ani-dias${min < 3 ? ' txt-low' : ''}">${min === 0 ? '¡No queda comida!' : `Comida para ${min} ${min === 1 ? 'día' : 'días'}`}</p>` : ''}
+      <div class="res-actions">
+        ${botonQuitar(a.nombre)}
+        <button class="btn btn-small btn-ghost" data-act="ficha">Ver ficha</button>
+      </div>
     </article>`;
 }
 
@@ -168,6 +172,7 @@ export function montarAnimales(main, repintar) {
     const row = b.closest('[data-id]');
     const a = row && await get('animales', row.dataset.id);
     if (!a) return;
+    if (act === 'quitar') return confirmarQuitar(b) && quitarConDeshacer('animales', a.id, `${a.nombre} quitado del rancho.`, repintar);
     if (act === 'ficha') return ficha(a, repintar);
     const toma = Number(row.dataset.toma);
     if (act === 'comer') { b.disabled = true; return darDeComer(a, toma, repintar); }
@@ -360,11 +365,8 @@ async function ficha(a, repintar) {
     const del = dlg.querySelector('[data-del]');
     del?.addEventListener('click', async () => {
       if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = '¿Seguro? Pulsa otra vez'; return; }
-      const copia = await get('animales', a.id);
-      await remove('animales', a.id);
       close();
-      await repintar();
-      toast(`${a.nombre} borrado.`, 'Deshacer', async () => { await put('animales', copia); repintar(); }, 6000);
+      await quitarConDeshacer('animales', a.id, `${a.nombre} borrado.`, repintar);
     });
   });
 }

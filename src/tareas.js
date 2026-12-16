@@ -2,7 +2,7 @@
 // Una tarea puede gastar material del granero cada vez que se hace (p. ej. paja al cambiar la cama).
 import { icon } from './icons.js';
 import { all, get, put, remove } from './store.js';
-import { esc, cant, parseNum, hoyISO, masDias, entreDias, aFecha, toast, openDialog } from './ui.js';
+import { esc, cant, parseNum, hoyISO, masDias, entreDias, aFecha, toast, openDialog, botonQuitar, confirmarQuitar, quitarConDeshacer } from './ui.js';
 import { gastar, deshacerMovimiento, CATEGORIAS } from './recursos.js';
 
 export const TIPOS = [
@@ -57,7 +57,7 @@ function fila(t, porId) {
         <span><b>${esc(t.titulo)}</b>${t.urgente ? ' <span class="tag tag-urg">Urgente</span>' : ''}</span>
         <span class="task-sub">${esc(cuandoTxt(t, e))}${t.lugar ? ` · ${esc(t.lugar)}` : ''}${t.repetir ? ` · ${esc(repTxt(t.repetir).toLowerCase())}` : ''}${mat ? ` · gasta ${esc(cant(t.material.cantidad, mat.unidad))} de ${esc(mat.nombre)}` : ''}</span>
       </button>
-      <button class="btn btn-small btn-green" data-act="hecho">Hecho</button>
+      <span class="task-tools">${botonQuitar(t.titulo)}<button class="btn btn-small btn-green" data-act="hecho">Hecho</button></span>
     </li>`;
 }
 
@@ -137,6 +137,7 @@ export function montarTareas(main, repintar) {
     if (act === 'ejemplos') return cargarEjemplos(repintar);
     const t = await get('tareas', b.closest('[data-id]')?.dataset.id);
     if (!t) return;
+    if (act === 'quitar') return confirmarQuitar(b) && quitarConDeshacer('tareas', t.id, `${t.titulo} quitada.`, repintar);
     if (act === 'ficha') return ficha(t, repintar);
     if (act === 'hecho') { b.disabled = true; return marcarHecha(t, repintar); }
   });
@@ -272,11 +273,8 @@ async function ficha(t, repintar) {
     const del = dlg.querySelector('[data-del]');
     del?.addEventListener('click', async () => {
       if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = '¿Seguro? Pulsa otra vez'; return; }
-      const copia = await get('tareas', t.id);
-      await remove('tareas', t.id);
       close();
-      await repintar();
-      toast(`${t.titulo} borrada.`, 'Deshacer', async () => { await put('tareas', copia); repintar(); }, 6000);
+      await quitarConDeshacer('tareas', t.id, `${t.titulo} borrada.`, repintar);
     });
   });
 }

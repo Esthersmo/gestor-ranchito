@@ -2,7 +2,7 @@
 // Sembrar puede gastar semillas del granero y cosechar puede guardar lo recogido en él.
 import { icon } from './icons.js';
 import { all, get, put, remove } from './store.js';
-import { esc, num, cant, parseNum, hoyISO, toast, openDialog } from './ui.js';
+import { esc, num, cant, parseNum, hoyISO, toast, openDialog, botonQuitar, confirmarQuitar, quitarConDeshacer } from './ui.js';
 import { gastar, deshacerMovimiento } from './recursos.js';
 
 // Días aproximados de siembra a cosecha (orientativos: cada ficha se puede cambiar)
@@ -68,6 +68,7 @@ function tarjeta(s) {
       <p class="crop-when${c.lista ? ' txt-ready' : ''}">${cuando}</p>
       ${cosechado ? `<p class="crop-got">${icon('cesta', 18)}Recogido: ${esc(cosechado)}</p>` : ''}
       <div class="res-actions">
+        ${botonQuitar(s.cultivo)}
         <button class="btn btn-small btn-ghost" data-act="ficha">Ficha</button>
         <button class="btn btn-small btn-green" data-act="cosechar">${icon('cesta', 18)}Cosechar</button>
       </div>
@@ -147,7 +148,7 @@ export async function vistaCultivos(seccion) {
             <li class="mov" data-id="${esc(s.id)}">
               <span class="mov-q">${icon(s.estado === 'perdido' ? 'fase0' : 'cesta', 20)}</span>
               <span class="mov-t"><b>${esc(s.cultivo)}</b> ${esc(s.parcela || '')} · ${s.estado === 'perdido' ? 'perdido' : esc(totalCosechado(s) || 'sin apuntar cantidad')}</span>
-              <button class="btn btn-small btn-ghost" data-act="ficha">Ver</button>
+              <span class="task-tools">${botonQuitar(s.cultivo)}<button class="btn btn-small btn-ghost" data-act="ficha">Ver</button></span>
             </li>`).join('')}
           </ul>
         </details>
@@ -166,6 +167,7 @@ export function montarCultivos(main, repintar) {
     const id = b.closest('[data-id]')?.dataset.id;
     const s = id && await get('cultivos', id);
     if (!s) return;
+    if (act === 'quitar') return confirmarQuitar(b) && quitarConDeshacer('cultivos', s.id, `${s.cultivo} quitado.`, repintar);
     if (act === 'ficha') return ficha(s, repintar);
     if (act === 'cosechar') return cosechar(s, repintar);
   });
@@ -337,11 +339,8 @@ async function ficha(s, repintar) {
     const del = dlg.querySelector('[data-del]');
     del?.addEventListener('click', async () => {
       if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = '¿Seguro? Pulsa otra vez'; return; }
-      const copia = await get('cultivos', s.id);
-      await remove('cultivos', s.id);
       close();
-      await repintar();
-      toast(`${s.cultivo} borrado.`, 'Deshacer', async () => { await put('cultivos', copia); repintar(); }, 6000);
+      await quitarConDeshacer('cultivos', s.id, `${s.cultivo} borrado.`, repintar);
     });
   });
 }

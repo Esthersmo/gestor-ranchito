@@ -1,7 +1,7 @@
 // Módulo de recursos: el granero con todo lo que se guarda, se gasta y se repone.
 import { icon } from './icons.js';
 import { all, get, put, remove } from './store.js';
-import { esc, num, cant, uni, parseNum, fechaCorta, toast, openDialog } from './ui.js';
+import { esc, num, cant, uni, parseNum, fechaCorta, toast, openDialog, botonQuitar, confirmarQuitar, quitarConDeshacer } from './ui.js';
 
 export const CATEGORIAS = [
   { id: 'pienso', nombre: 'Pienso', icono: 'recursos' },
@@ -80,6 +80,7 @@ function tarjeta(r, consumo = {}) {
       ${barra(r)}
       ${dias !== null ? `<p class="res-dias${dias < 3 ? ' txt-low' : ''}">${icon('cuenco', 18)}${dias === 0 ? 'No llega para un día más' : `Para ${dias} ${dias === 1 ? 'día' : 'días'} al ritmo de tus animales`}</p>` : ''}
       <div class="res-actions">
+        ${botonQuitar(r.nombre)}
         <button class="btn btn-small btn-ghost" data-act="gasto">− Gastar</button>
         <button class="btn btn-small btn-green" data-act="entrada">+ Reponer</button>
       </div>
@@ -180,6 +181,7 @@ export function montarRecursos(main, repintar) {
     }
     const r = id && await get('recursos', id);
     if (!r) return;
+    if (act === 'quitar') return confirmarQuitar(b) && quitarConDeshacer('recursos', r.id, `${r.nombre} quitado del granero.`, repintar);
     if (act === 'editar') return editar(r, repintar);
     if (act === 'gasto' || act === 'entrada') return mover(r, act, repintar);
   });
@@ -316,11 +318,8 @@ async function editar(r, repintar) {
     const del = dlg.querySelector('[data-del]');
     del?.addEventListener('click', async () => {
       if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = '¿Seguro? Pulsa otra vez'; return; }
-      const copia = await get('recursos', r.id);
-      await remove('recursos', r.id);
       close();
-      await repintar();
-      toast(`${r.nombre} borrado.`, 'Deshacer', async () => { await put('recursos', copia); repintar(); }, 6000);
+      await quitarConDeshacer('recursos', r.id, `${r.nombre} borrado.`, repintar);
     });
   });
 }

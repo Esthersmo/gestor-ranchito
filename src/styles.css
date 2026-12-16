@@ -125,7 +125,7 @@ p:last-child { margin-bottom: 0; }
 /* Barra de secciones: abajo en el móvil */
 .nav {
   grid-area: nav; position: sticky; bottom: 0; z-index: 5;
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px;
   padding: 8px 6px max(8px, env(safe-area-inset-bottom));
   margin: 0 -10px;
   background: repeating-linear-gradient(90deg, transparent 0 30px, rgb(0 0 0 / .1) 30px 32px), var(--wood);
@@ -204,8 +204,14 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: inset 0 0
 .res-cat { font-size: .85rem; color: var(--ink-soft); }
 .res-qty { text-align: right; white-space: nowrap; color: var(--ink-soft); }
 .res-qty b { font-size: 1.5rem; color: var(--ink); }
-.res-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.res-actions .btn { justify-content: center; }
+.res-actions { display: flex; gap: 8px; }
+.res-actions .btn { justify-content: center; flex: 1 1 0; min-width: 0; }
+/* Quitar: solo el cubo; al pedir confirmación se ve «¿Seguro?» en rojo */
+.res-actions .btn-quitar, .btn-quitar { flex: 0 0 auto; padding-inline: 10px; gap: 6px; }
+.btn-quitar .quitar-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.btn-quitar.is-sure { background: var(--accent); color: var(--parch-light); text-shadow: 1px 1px 0 var(--wood-dark); }
+.btn-quitar.is-sure .quitar-txt { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+.task-tools { display: flex; gap: 6px; align-items: center; }
 .meter { height: 16px; background: var(--wood-dark); padding: var(--px); }
 .meter span { display: block; height: 100%; }
 .meter-ok span { background: linear-gradient(var(--grass-light) 0 50%, var(--grass-dark) 50%); }
@@ -418,6 +424,8 @@ h3 { font-size: var(--fs-md); line-height: 1.2; }
 .btn { font-size: var(--fs-md); }
 .btn-small, .chip { font-size: var(--fs-sm); }
 .nav-item { font-size: 13px; }
+@media (max-width: 599px) { .nav-item { font-size: 12px; padding-inline: 0; letter-spacing: -.02em; } }
+@media (max-width: 359px) { .nav-item { font-size: 11px; } .nav-item .px-icon { width: 24px; height: auto; } }
 @media (min-width: 820px) { .nav-item { font-size: var(--fs-sm); } }
 .form label, legend { font-size: var(--fs-md); }
 .cat-opt { font-size: var(--fs-sm) !important; }
@@ -495,3 +503,15 @@ h3 { font-size: var(--fs-md); line-height: 1.2; }
 
 .tipicas { display: flex; flex-direction: column; gap: 6px; width: 100%; }
 .chips-wrap { flex-wrap: wrap; overflow: visible; }
+
+/* Ajustes */
+.row-wrap { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.btn-file { position: relative; cursor: pointer; }
+.btn-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.btn-file:focus-within { outline: 3px dashed var(--ink); outline-offset: -8px; }
+.borrar { list-style: none; margin: 8px 0 16px; padding: 0; }
+.borrar-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 2px dashed var(--parch-dark); }
+.borrar-row b { font-size: var(--fs-md); font-weight: 600; display: block; }
+.btn-danger-solid { background: #9e2f1f; color: var(--parch-light); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.nav-item span { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }

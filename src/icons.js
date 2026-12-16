@@ -532,6 +532,37 @@ const GRIDS = {
     'kSsSSsSSsSSk',
     '.kkkkkkkkkk.',
   ],
+  // Engranaje (ajustes)
+  ajustes: [
+    '.....kkkk.....',
+    '..kk.kSSk.kk..',
+    '.kSSkkSSkkSSk.',
+    '.kSSSSSSSSSSk.',
+    '..kSSskksSSk..',
+    'kkkSskCCksSkkk',
+    'kSSSskCCksSSSk',
+    'kSSSskCCksSSSk',
+    'kkkSskkkksSkkk',
+    '..kSSssssSSk..',
+    '.kSSSSSSSSSSk.',
+    '.kSSkkSSkkSSk.',
+    '..kk.kSSk.kk..',
+    '.....kkkk.....',
+  ],
+  // Cubo de basura (quitar)
+  papelera: [
+    '....kkkk....',
+    'kkkkkkkkkkkk',
+    'kSSSSSSSSSSk',
+    'kkkkkkkkkkkk',
+    '.kSsSsSsSSk.',
+    '.kSsSsSsSSk.',
+    '.kSsSsSsSSk.',
+    '.kSsSsSsSSk.',
+    '.kSsSsSsSSk.',
+    '.kSsSsSsSSk.',
+    '..kkkkkkkk..',
+  ],
 };
 
 export function icon(name, size = 28, label = '') {

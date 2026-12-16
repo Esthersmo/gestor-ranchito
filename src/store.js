@@ -67,3 +67,32 @@ export async function setSetting(key, value) {
   s.put(value, key);
   await done(s.transaction);
 }
+
+// Vacía una colección entera
+export async function clear(name) {
+  if (mem) { mem[name].clear(); return; }
+  const s = os(name, 'readwrite');
+  s.clear();
+  await done(s.transaction);
+}
+
+// Copia de todo (o de unas colecciones), tal cual está guardado
+export async function volcar(cols = COLLECTIONS) {
+  return Object.fromEntries(await Promise.all(cols.map(async c => [c, await all(c)])));
+}
+
+// Sustituye las colecciones indicadas por las de la copia, sin tocar sus fechas
+export async function restaurar(datos) {
+  const cols = COLLECTIONS.filter(c => Array.isArray(datos[c]));
+  if (mem) {
+    for (const c of cols) mem[c] = new Map(datos[c].filter(o => o?.id).map(o => [o.id, clone(o)]));
+    return;
+  }
+  const tx = db.transaction(cols, 'readwrite');
+  for (const c of cols) {
+    const s = tx.objectStore(c);
+    s.clear();
+    for (const o of datos[c]) if (o?.id) s.put(o);
+  }
+  await done(tx);
+}

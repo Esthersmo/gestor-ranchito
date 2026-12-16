@@ -1,4 +1,6 @@
 // Utilidades de interfaz: escapar texto, números, avisos y ventanas.
+import { icon } from './icons.js';
+import { get, put, remove } from './store.js';
 export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const nf = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
@@ -66,4 +68,34 @@ export function openDialog(html, onReady) {
   dlg.showModal();
   onReady?.(dlg, close);
   return { dlg, close };
+}
+
+// ---- Botón «Quitar» de cada elemento ----
+// El primer toque pide confirmación («¿Seguro?»); el segundo, en unos segundos, quita.
+export const botonQuitar = nombre => `<button type="button" class="btn btn-small btn-ghost btn-quitar" data-act="quitar" aria-label="Quitar ${esc(nombre)}" title="Quitar">${icon('papelera', 18)}<span class="quitar-txt">Quitar</span></button>`;
+export function confirmarQuitar(b) {
+  if (b.dataset.sure === '1') return true;
+  const txt = b.querySelector('.quitar-txt');
+  b.dataset.sure = '1';
+  b.classList.add('is-sure');
+  txt.textContent = '¿Seguro?';
+  const antes = b.getAttribute('aria-label');
+  b.setAttribute('aria-label', `${antes}: pulsa otra vez para confirmar`);
+  setTimeout(() => {
+    if (!b.isConnected) return;
+    delete b.dataset.sure;
+    b.classList.remove('is-sure');
+    txt.textContent = 'Quitar';
+    b.setAttribute('aria-label', antes);
+  }, 4000);
+  return false;
+}
+
+// Quita un elemento y ofrece «Deshacer» unos segundos
+export async function quitarConDeshacer(col, id, aviso, repintar) {
+  const copia = await get(col, id);
+  if (!copia) return;
+  await remove(col, id);
+  await repintar();
+  toast(aviso, 'Deshacer', async () => { await put(col, copia); repintar(); }, 6000);
 }
