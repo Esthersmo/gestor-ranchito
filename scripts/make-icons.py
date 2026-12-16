@@ -44,5 +44,20 @@ icon(512, .14).save(out / 'icon-512.png')
 icon(192, .14).save(out / 'icon-192.png')
 icon(180, .14).convert('RGB').save(out / 'apple-touch-icon.png')
 icon(512, .24).save(out / 'icon-maskable-512.png')  # zona segura para Android
-icon(48, .1).save(out / 'favicon.png')
+# Icono de la pestaña del navegador: la casita, sin marco y con fondo transparente
+casa = re.findall(r"'([^']*)'", re.search(r"inicio: \[(.*?)\]", src, re.S).group(1))
+def favicon(size):
+    w, h = max(map(len, casa)), len(casa)
+    scale = size // max(w, h)
+    im = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+    ox, oy = (size - w * scale) // 2, (size - h * scale) // 2
+    for y, row in enumerate(casa):
+        for x, ch in enumerate(row):
+            c = pal.get(ch) or (pal['k'] if ch == 'K' else None)
+            if c:
+                for dy in range(scale):
+                    for dx in range(scale):
+                        im.putpixel((ox + x * scale + dx, oy + y * scale + dy), hexrgb(c))
+    return im
+favicon(64).save(out / 'favicon.png')
 print('Iconos en', out)
