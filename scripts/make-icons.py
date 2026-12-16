@@ -6,7 +6,7 @@ from PIL import Image
 root = pathlib.Path(__file__).resolve().parent.parent
 src = (root / 'src/icons.js').read_text()
 pal = dict(re.findall(r"(\w): '(#[0-9a-f]{6})'", src))
-grid = re.search(r"cultivos: \[(.*?)\]", src, re.S).group(1)
+grid = re.search(r"inicio: \[(.*?)\]", src, re.S).group(1)  # la casita
 rows = re.findall(r"'([^']*)'", grid)
 W, H = max(map(len, rows)), len(rows)
 
