@@ -441,3 +441,41 @@ h3 { font-size: var(--fs-md); line-height: 1.2; }
 .panel .mov, .cal-mes ul > li { font-size: var(--fs-sm); }
 .cal-mes h3 { font-size: var(--fs-md); }
 .cal-mes li span { font-size: var(--fs-meta); }
+
+/* ===================== Ordenador: escala más grande (misma jerarquía) ===================== */
+@media (min-width: 820px) {
+  :root { --fs-meta: 16px; --fs-sm: 18px; --fs-md: 20px; --fs-lg: 26px; --fs-xl: 36px; }
+  .app { grid-template-columns: 240px minmax(0, 1fr); gap: 0 20px; }
+  .sign { width: 240px; padding: 10px 18px 12px; }
+  .nav-item { font-size: var(--fs-md); padding: 12px 14px; }
+  .nav-item .px-icon { width: 32px; height: auto; }
+  .btn-small { min-height: 44px; padding: 8px 16px; }
+  /* Iconos acompañan al texto: filas 40, tarjetas 48, cabeceras 64 */
+  .feed > .px-icon, .task > .px-icon, .today-row > .px-icon { width: 40px; height: auto; }
+  .res-main > .px-icon { width: 48px; height: auto; }
+  .section-head > .px-icon, .hero .px-icon { width: 64px; height: auto; }
+  .tile .px-icon { width: 56px; height: auto; }
+  .chip .px-icon, .btn .px-icon, .res-dias .px-icon, .crop-got .px-icon { width: 22px; height: auto; }
+  .res-grid { grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); }
+  .res-name { hyphens: manual; }
+  .panel { padding: calc(var(--px) * 3 + 18px) calc(var(--px) * 3 + 22px); }
+  .tile { padding-block: calc(var(--px) * 3 + 22px); }
+  input, select, textarea { font-size: var(--fs-md); min-height: 48px; }
+  .dialog { width: min(600px, calc(100% - 32px)); }
+  .cats { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+}
+/* Ventana de ordenador estrecha: barra solo con iconos */
+@media (min-width: 820px) and (max-width: 1099px) {
+  .app { grid-template-columns: 76px minmax(0, 1fr); }
+  .sign { width: auto; }
+  .nav-item { justify-content: center; padding: 10px 0; }
+  .nav-item span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1100px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Pantalla grande */
+@media (min-width: 1400px) {
+  :root { --fs-meta: 17px; --fs-sm: 19px; --fs-md: 22px; --fs-lg: 28px; --fs-xl: 40px; }
+  .app { max-width: 1440px; grid-template-columns: 260px minmax(0, 1fr); }
+  .sign { width: 260px; }
+}
