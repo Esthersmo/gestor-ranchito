@@ -196,3 +196,21 @@ export const muestra = id => {
   const f = urlFondo(real(id));
   return `background-color:${f.color};background-image:${f.url};background-size:${f.size}`;
 };
+
+// ---- Estilo de la app: «pixel» (predeterminado) o «sencillo» ----
+export const ESTILOS = [
+  { id: 'pixel', nombre: 'Pixel', nota: 'Predeterminado' },
+  { id: 'sencillo', nombre: 'Sencillo', nota: 'Letra normal y bordes redondeados' },
+];
+export let estiloActual = 'pixel';
+const aplicarEstilo = id => {
+  estiloActual = ESTILOS.some(e => e.id === id) ? id : 'pixel';
+  document.documentElement.dataset.estilo = estiloActual;
+};
+export async function cargarEstilo() {
+  aplicarEstilo(await getSetting('estilo').catch(() => null));
+}
+export async function elegirEstilo(id) {
+  aplicarEstilo(id);
+  await setSetting('estilo', estiloActual);
+}

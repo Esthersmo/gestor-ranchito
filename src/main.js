@@ -3,7 +3,7 @@ import '@fontsource/pixelify-sans/600.css';
 import './styles.css';
 import { openStore } from './store.js';
 import { startApp, toast } from './app.js';
-import { cargarFondo } from './fondos.js';
+import { cargarFondo, cargarEstilo } from './fondos.js';
 import { icon } from './icons.js';
 
 async function boot() {
@@ -14,7 +14,7 @@ async function boot() {
       '<section class="panel"><h2>No se pueden guardar datos</h2><p>Este navegador no permite guardar datos en el dispositivo (quizá estás en modo privado). Abre Ranchito en una ventana normal.</p></section>';
     return;
   }
-  await cargarFondo();
+  await Promise.all([cargarFondo(), cargarEstilo()]);
   startApp();
   watchConnection();
   setupInstall();

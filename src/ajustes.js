@@ -2,7 +2,7 @@
 import { icon } from './icons.js';
 import { count, volcar, restaurar, isMemoryOnly } from './store.js';
 import { esc, toast, openDialog, hoyISO } from './ui.js';
-import { OPCIONES as FONDOS, fondoActual, elegirFondo, muestra } from './fondos.js';
+import { OPCIONES as FONDOS, fondoActual, elegirFondo, muestra, ESTILOS, estiloActual, elegirEstilo } from './fondos.js';
 
 // Qué se borra con cada botón (cada sección se lleva también sus registros)
 const PARTES = [
@@ -26,8 +26,15 @@ export async function vistaAjustes(seccion) {
       </div>
     </section>
     <section class="panel">
+      <h2>Estilo de la app</h2>
+      <p class="hint">Si prefieres un aspecto sin pixel art, elige «Sencillo». Puedes volver cuando quieras.</p>
+      <div class="estilos" role="radiogroup" aria-label="Estilo de la app">
+        ${ESTILOS.map(e => `<button class="estilo estilo-${e.id}${e.id === estiloActual ? ' is-on' : ''}" role="radio" aria-checked="${e.id === estiloActual}" data-estilo="${e.id}"><span class="estilo-img" aria-hidden="true"><i></i><i></i><i></i></span><span>${e.nombre}<br><span class="hint">${e.nota}</span></span></button>`).join('')}
+      </div>
+    </section>
+    <section class="panel">
       <h2>Fondo del rancho</h2>
-      <p class="hint">Elige el paisaje que se ve detrás de la app.</p>
+      <p class="hint">${estiloActual === 'sencillo' ? 'En el estilo sencillo, cada fondo es un color suave.' : 'Elige el paisaje que se ve detrás de la app.'}</p>
       <div class="fondos" role="radiogroup" aria-label="Fondo de la app">
         ${FONDOS.map(f => `<button class="fondo${f.id === fondoActual ? ' is-on' : ''}" role="radio" aria-checked="${f.id === fondoActual}" data-fondo="${f.id}"><span class="fondo-img" style="${muestra(f.id)}"></span><span>${f.nombre}</span></button>`).join('')}
       </div>
@@ -61,6 +68,8 @@ export async function vistaAjustes(seccion) {
 
 export function montarAjustes(main, repintar) {
   main.addEventListener('click', async e => {
+    const st = e.target.closest('button[data-estilo]');
+    if (st) { await elegirEstilo(st.dataset.estilo); return repintar(); }
     const f = e.target.closest('button[data-fondo]');
     if (f) { await elegirFondo(f.dataset.fondo); return repintar(); }
     const b = e.target.closest('[data-borrar]');
