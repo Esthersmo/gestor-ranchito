@@ -603,3 +603,9 @@ h3 { font-size: var(--fs-md); line-height: 1.2; }
 .estilo-sencillo .estilo-img i { border-radius: 8px; }
 .estilo-sencillo .estilo-img i:nth-child(2) { box-shadow: 0 2px 6px rgb(0 0 0 / .1); }
 .estilo-sencillo > span:last-child { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+
+/* Iconos de línea del estilo Sencillo: marrón madera sobre blanco; sobre madera o botones, el color del texto */
+.line-icon { color: #8b5a2b; image-rendering: auto; }
+.panel-wood .line-icon, .sign .line-icon, .btn .line-icon, .chip .line-icon, .nav-item .line-icon, .badge .line-icon, .toolbar-title .line-icon { color: inherit; }
+.txt-low .line-icon, .panel-alert .line-icon { color: var(--accent); }
+.panel-ready .line-icon, .txt-ready .line-icon { color: var(--grass-dark); }

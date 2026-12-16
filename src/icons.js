@@ -1,3 +1,5 @@
+import { LINEA } from './iconos-linea.js';
+
 // Iconos pixel art propios, dibujados como cuadrículas de letras.
 // Cada letra es un color de la paleta; el punto es transparente.
 const PAL = {
@@ -568,6 +570,11 @@ const GRIDS = {
 export function icon(name, size = 28, label = '') {
   const g = GRIDS[name];
   if (!g) return '';
+  // Estilo «Sencillo»: icono de línea, cuadrado
+  if (document.documentElement.dataset.estilo === 'sencillo' && LINEA[name]) {
+    const aria = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"';
+    return `<svg class="px-icon line-icon" ${aria} width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${LINEA[name]}</svg>`;
+  }
   const w = Math.max(...g.map(r => r.length)), h = g.length;
   let rects = '';
   g.forEach((row, y) => [...row].forEach((ch, x) => {

@@ -36,7 +36,7 @@ export async function vistaAjustes(seccion) {
       <h2>Fondo del rancho</h2>
       <p class="hint">${estiloActual === 'sencillo' ? 'En el estilo sencillo, cada fondo es un color suave.' : 'Elige el paisaje que se ve detrás de la app.'}</p>
       <div class="fondos" role="radiogroup" aria-label="Fondo de la app">
-        ${FONDOS.map(f => `<button class="fondo${f.id === fondoActual ? ' is-on' : ''}" role="radio" aria-checked="${f.id === fondoActual}" data-fondo="${f.id}"><span class="fondo-img" style="${muestra(f.id)}"></span><span>${f.nombre}</span></button>`).join('')}
+        ${FONDOS.map(f => `<button class="fondo${f.id === fondoActual ? ' is-on' : ''}" role="radio" aria-checked="${f.id === fondoActual}" data-fondo="${f.id}"><span class="fondo-img" style="${muestra(f.id)}"></span><span>${estiloActual === 'sencillo' ? f.color : f.nombre}</span></button>`).join('')}
       </div>
     </section>
     <section class="panel">

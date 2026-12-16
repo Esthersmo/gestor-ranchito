@@ -38,3 +38,7 @@ Al subir a `main`, `.github/workflows/deploy.yml` publica la app en GitHub Pages
 - `src/icons.js`: iconos pixel art como cuadrículas de colores.
 - `src/styles.css`: estilos (móvil con barra abajo; ordenador con barra lateral).
 - `src/sw.js`: service worker (caché para usar la app sin conexión).
+
+## Créditos
+
+Iconos del estilo «Sencillo»: [Lucide](https://lucide.dev) (licencia ISC), más algunos animales dibujados para Ranchito (`scripts/make-line-icons.mjs`).
