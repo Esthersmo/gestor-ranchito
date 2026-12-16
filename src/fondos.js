@@ -152,7 +152,7 @@ const FONDOS = {
 const POR_ESTACION = { Primavera: 'prado', Verano: 'trigo', Otoño: 'huerto', Invierno: 'nieve' };
 
 // En el estilo «Sencillo» cada fondo es un color liso, y se llama por su color
-const COLORES = { hierba: 'Verde pistacho', huerto: 'Arena', trigo: 'Vainilla', prado: 'Menta', corral: 'Lino', nieve: 'Azul hielo', estacion: 'Según la estación' };
+const COLORES = { hierba: 'Verde pistacho', huerto: 'Arena', trigo: 'Vainilla', prado: 'Menta', corral: 'Melocotón', nieve: 'Azul hielo', estacion: 'Según la estación' };
 export const OPCIONES = [
   ...Object.entries(FONDOS).map(([id, f]) => ({ id, nombre: f.nombre, color: COLORES[id] })),
   { id: 'estacion', nombre: 'Según la estación', color: COLORES.estacion },

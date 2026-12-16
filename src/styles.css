@@ -530,7 +530,7 @@ h3 { font-size: var(--fs-md); line-height: 1.2; }
 :root[data-estilo=sencillo] body[data-fondo=huerto] { background-color: #f1e7da !important; }
 :root[data-estilo=sencillo] body[data-fondo=trigo] { background-color: #f7eed4 !important; }
 :root[data-estilo=sencillo] body[data-fondo=prado] { background-color: #e3f1e4 !important; }
-:root[data-estilo=sencillo] body[data-fondo=corral] { background-color: #eee4d8 !important; }
+:root[data-estilo=sencillo] body[data-fondo=corral] { background-color: #f9dccb !important; }
 :root[data-estilo=sencillo] body[data-fondo=nieve] { background-color: #eaf1f6 !important; }
 :root[data-estilo=sencillo] * { text-shadow: none !important; }
 :root[data-estilo=sencillo] h1, :root[data-estilo=sencillo] h2 { letter-spacing: -.01em; }
@@ -581,7 +581,7 @@ h3 { font-size: var(--fs-md); line-height: 1.2; }
 :root[data-estilo=sencillo] .fondo[data-fondo=huerto] .fondo-img { background-color: #f1e7da !important; }
 :root[data-estilo=sencillo] .fondo[data-fondo=trigo] .fondo-img { background-color: #f7eed4 !important; }
 :root[data-estilo=sencillo] .fondo[data-fondo=prado] .fondo-img { background-color: #e3f1e4 !important; }
-:root[data-estilo=sencillo] .fondo[data-fondo=corral] .fondo-img { background-color: #eee4d8 !important; }
+:root[data-estilo=sencillo] .fondo[data-fondo=corral] .fondo-img { background-color: #f9dccb !important; }
 :root[data-estilo=sencillo] .fondo[data-fondo=nieve] .fondo-img { background-color: #eaf1f6 !important; }
 :root[data-estilo=sencillo] .fondo[data-fondo=estacion] .fondo-img { background: linear-gradient(90deg, #e3f1e4 0 25%, #f7eed4 25% 50%, #f1e7da 50% 75%, #eaf1f6 75%) !important; }
 
